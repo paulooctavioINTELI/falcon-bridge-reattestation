@@ -1,0 +1,47 @@
+{
+  "janelas_utc": {
+    "arquivo": [
+      "2025-11-13T00:00:00Z",
+      "2025-11-22T00:00:00Z"
+    ],
+    "indicadores": [
+      "2025-11-14T00:00:00Z",
+      "2025-11-21T00:00:00Z"
+    ]
+  },
+  "registro_ccip": "https://github.com/smartcontractkit/documentation/blob/185e42cce21d3810b71e030acb482487ff02690e/src/config/data/ccip/v1_2_0/mainnet/lanes.json",
+  "fontes": {
+    "sends": {
+      "chain_id": 43114,
+      "blocos_inclusivos": [
+        71869718,
+        72359577
+      ],
+      "contrato": "0xe8784c29c583c52fa89144b9e5dd91df2a1c2587",
+      "topico": "0xd0c3c799bf9e2639de44391e7f524d229b2b55f5b1ea94b2bf7da42f7243dddd",
+      "abi": "https://api.routescan.io/v2/network/mainnet/evm/43114/etherscan/api?module=contract&action=getabi&address=0xe8784c29c583c52fa89144b9e5dd91df2a1c2587",
+      "consultas": [
+        "https://api.routescan.io/v2/network/mainnet/evm/43114/etherscan/api?module=logs&action=getLogs&address=0xe8784c29c583c52fa89144b9e5dd91df2a1c2587&topic0=0xd0c3c799bf9e2639de44391e7f524d229b2b55f5b1ea94b2bf7da42f7243dddd&fromBlock=71869718&toBlock=72359577&page=1&offset=1000"
+      ],
+      "arquivo": "sends.json.gz",
+      "sha256_json_descomprimido": "e231e14d2603bb87963e7b6bf3be7a1aa49d2bc96e8e9766818e1be6a31aa681"
+    },
+    "executions": {
+      "chain_id": 1,
+      "blocos_inclusivos": [
+        23786577,
+        23850795
+      ],
+      "contrato": "0xd98e80c79a15e4dbaf4c40b6ccdf690fe619bfbb",
+      "topico": "0xd4f851956a5d67c3997d1c9205045fef79bae2947fdee7e9e2641abc7391ef65",
+      "abi": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api?module=contract&action=getabi&address=0xd98e80c79a15e4dbaf4c40b6ccdf690fe619bfbb",
+      "consultas": [
+        "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api?module=logs&action=getLogs&address=0xd98e80c79a15e4dbaf4c40b6ccdf690fe619bfbb&topic0=0xd4f851956a5d67c3997d1c9205045fef79bae2947fdee7e9e2641abc7391ef65&fromBlock=23786577&toBlock=23850795&page=1&offset=1000",
+        "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api?module=proxy&action=eth_getTransactionReceipt&txhash=0x84d00d53eb1c500b2824fc2cf08cac5b8d0efad637aabc046ba7f7cb0f2c3cad",
+        "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api?module=proxy&action=eth_getBlockByNumber&tag=0x16badff&boolean=false"
+      ],
+      "arquivo": "executions.json.gz",
+      "sha256_json_descomprimido": "9391be954138b22cf9409133d81ce0d013f923ea1a6f6686eca78f68feca1cf8"
+    }
+  }
+}

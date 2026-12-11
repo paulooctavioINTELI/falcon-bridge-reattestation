@@ -1,0 +1,14 @@
+{
+  "pares_na_janela_ampliada": 127,
+  "primeira_e_ultima_sequencia": [
+    3163,
+    3289
+  ],
+  "envios_na_semana": 101,
+  "maximo_simultaneo_observado": 2,
+  "segundos_por_ocupacao": {
+    "0": 589092,
+    "1": 15226,
+    "2": 482
+  }
+}

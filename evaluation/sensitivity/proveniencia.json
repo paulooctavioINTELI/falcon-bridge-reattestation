@@ -1,0 +1,27 @@
+{
+  "falcon8_repositorio": "https://github.com/ZKNoxHQ/ETHFALCON",
+  "falcon8_revisao": "e531f679ac7da5c91001e76048b56896925d3cbf",
+  "falcon8_branch": "exp/pq-verifier-gas",
+  "falcon8_solc": "0.8.30+commit.73712a01",
+  "falcon8_optimizer_runs": 1000000,
+  "falcon8_viaIR": true,
+  "destino_solc": "0.8.25+commit.b61c2a91",
+  "destino_optimizer_runs": 10000,
+  "destino_viaIR": false,
+  "evm": "cancun",
+  "eip8052": "https://github.com/ethereum/EIPs/blob/90057c79865445b7aaacd80698d5e67532aef6fd/EIPS/eip-8052.md",
+  "eip7623": "https://eips.ethereum.org/EIPS/eip-7623",
+  "sha256_vetores_falcon": "7261e6df698a4a1ae12627a55edde66415687bf1a721f9293e5d40211a6a1b7d",
+  "arquivos_falcon8_sha256": {
+    "LICENSE.txt": "f996538f1cb9c5158cabe198179aeaea9f8093aeadd6aff6914b18cc729ac6f3",
+    "src/ZKNOX_NTT_falcon8.sol": "8e790565b7baec219a9a9b5b224aa93b4a8ec53808d94f83043e31553d02799e",
+    "src/ZKNOX_NTT_falcon_fused.sol": "4118e025888d708b615dbcd41ec1a513787c24e7a914f2b6b0dfd39702faf323",
+    "src/ZKNOX_common.sol": "20c6fdf7f26b44bc00882d3082fb19dbe98a8d28f312bc8fb03690ca08a859de",
+    "src/ZKNOX_falcon8.sol": "cf53eb518dc69f4b4bb1121e7a7fabb51d2735445d6e3127e935ab943c3186d5",
+    "src/ZKNOX_falcon_core8.sol": "898118741b2f45573212982c2b4b96ee2f472de615f64097ec5dae50bdb84c44",
+    "src/ZKNOX_falcon_utils.sol": "03dff536006d676bdd417af247647f9f86165d887d1935bf920c3fc2f2b6df1a",
+    "src/ZKNOX_shake_fast.sol": "0311b7dec7b8a147dabab4b33dd7b9e9ee8e3b15991ebc44ee471f39cad1f746",
+    "test/f1600_zknox.hex": "36c64561e562fb8e70f5833f5f790097995f7444d09abc1ff160084bffec26e0"
+  },
+  "eip7976": "https://github.com/ethereum/EIPs/blob/5ef380124bd68d09c02fa90d0de0f2455f37d5ee/EIPS/eip-7976.md"
+}

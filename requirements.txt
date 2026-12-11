@@ -1,0 +1,5 @@
+# Optional dependencies for a full local EVM replay with Python 3.12.
+-r experiments/pilot/ambiente/requirements.lock.txt
+pqcrypto==0.3.4
+cffi==2.1.1
+pycparser==3.12

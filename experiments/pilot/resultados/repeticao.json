@@ -1,0 +1,13 @@
+{
+  "cenarios": [
+    0,
+    1,
+    4,
+    8
+  ],
+  "execucoes_por_cenario": 2,
+  "recibos_pos_corte_comparados": 54,
+  "resultado": "resumos, estados finais e transações de política coincidentes",
+  "resumo_csv_sha256": "9663d1d1f6a9c746dd518dc550ec05537522ab711147705c3247b909a9109d4b",
+  "resumo_csv_repeticao_sha256": "9663d1d1f6a9c746dd518dc550ec05537522ab711147705c3247b909a9109d4b"
+}

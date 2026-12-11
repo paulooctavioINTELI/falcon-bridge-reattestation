@@ -1,0 +1,14 @@
+{
+  "revisao_fireblocks": "cca262b537a5ac2ee55efb427e5c61de0308e566",
+  "versao_solc_ponte": "0.8.25",
+  "versao_solc_verificador": "0.8.30",
+  "fork": "Cancun",
+  "viaIR_ponte": false,
+  "viaIR_verificador": true,
+  "otimizador": 10000,
+  "sha256_vetores": "0db17f143f1e7e9067c4813af761520796b0c9b01f6189fcabdc85c7d13d35ec",
+  "modelos_runtime_sha256": [
+    "0492072c2ac05d5951bde7088495fe5015274b767a5a944eb56c7e7123903d09",
+    "bd5a5d366901afbd2bbe1eb9b1aa702985930ed4233c6b26992e13182478326e"
+  ]
+}

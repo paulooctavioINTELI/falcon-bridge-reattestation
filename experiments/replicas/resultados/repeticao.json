@@ -1,0 +1,24 @@
+{
+  "pastas_conferidas": 2,
+  "publicacoes_por_execucao": 90,
+  "entregas_recuperadas_por_execucao": 390,
+  "entregas_com_raiz_anterior_por_execucao": 11,
+  "sha256_observacoes_csv": "d82f10bc3e79a835f5740abd228294a50e8d9977d26997c3ca46f09d3e918c43",
+  "campos_identicos_em_duas_execucoes": [
+    "k",
+    "replica",
+    "gas_publicacao",
+    "gas_entregas_recuperadas",
+    "gas_preservacao",
+    "gas_recuperacao",
+    "delta_gas",
+    "entregas_adicionais",
+    "gas_por_entrega",
+    "bytes_publicacao",
+    "bytes_zero_publicacao",
+    "candidatos_a",
+    "candidatos_b",
+    "blocos_a",
+    "blocos_b"
+  ]
+}

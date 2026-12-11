@@ -1,0 +1,409 @@
+{
+  "metodo": "uma raiz de teste por rodada, duas raizes de treino; observado menos previsto",
+  "contraste_sais": {
+    "ZKNOX_falcon": {
+      "media_ponderada": 7305479.790707853,
+      "media_H16": 7027515.85,
+      "diferenca_gas": 277963.94070785306,
+      "percentual": 3.8048690663877696
+    },
+    "falcon8": {
+      "media_ponderada": 878765.3078334506,
+      "media_H16": 842035.85,
+      "diferenca_gas": 36729.45783345064,
+      "percentual": 4.179666346183508
+    }
+  },
+  "rodadas": {
+    "1": {
+      "treino_k": [
+        4,
+        8
+      ],
+      "n_treino": 60,
+      "n_teste": 30,
+      "parametros": {
+        "F": 7262867.0,
+        "D0": 49158.0,
+        "beta": 1246.5,
+        "F_por_H": {
+          "16": 7027824,
+          "17": 7262784.0,
+          "18": 7496627
+        }
+      },
+      "residuos": {
+        "residuo_entrega": {
+          "min": -3.0,
+          "max": -3.0,
+          "media_absoluta": 3.0,
+          "mediana_absoluta": 3.0
+        },
+        "residuo_publicacao_fixo": {
+          "min": -238060.0,
+          "max": 234752.0,
+          "media_absoluta": 132971.06666666668,
+          "mediana_absoluta": 231469.5
+        },
+        "residuo_publicacao_shake": {
+          "min": -3017,
+          "max": 1554,
+          "media_absoluta": 1255.1333333333334,
+          "mediana_absoluta": 1066.5
+        },
+        "residuo_c_fixo": {
+          "min": -238063.0,
+          "max": 234749.0,
+          "media_absoluta": 132971.66666666666,
+          "mediana_absoluta": 231466.5
+        },
+        "residuo_c_shake": {
+          "min": -3020.0,
+          "max": 1551.0,
+          "media_absoluta": 1256.5333333333333,
+          "mediana_absoluta": 1066.5
+        }
+      },
+      "epam_percentual": {
+        "fixo": 1.8108378223613584,
+        "shake": 0.01713415537953376
+      }
+    },
+    "4": {
+      "treino_k": [
+        1,
+        8
+      ],
+      "n_treino": 60,
+      "n_teste": 30,
+      "parametros": {
+        "F": 7262027.5,
+        "D0": 49155.0,
+        "beta": 1247.5,
+        "F_por_H": {
+          "16": 7028038,
+          "17": 7261906,
+          "18": 7496264.5
+        }
+      },
+      "residuos": {
+        "residuo_entrega": {
+          "min": 1.0,
+          "max": 1.0,
+          "media_absoluta": 1.0,
+          "mediana_absoluta": 1.0
+        },
+        "residuo_publicacao_fixo": {
+          "min": -236134.5,
+          "max": 236763.5,
+          "media_absoluta": 94536.33333333333,
+          "mediana_absoluta": 1777.5
+        },
+        "residuo_publicacao_shake": {
+          "min": -2145,
+          "max": 3118,
+          "media_absoluta": 1184.95,
+          "mediana_absoluta": 1192.5
+        },
+        "residuo_c_fixo": {
+          "min": -59032.625,
+          "max": 59191.875,
+          "media_absoluta": 23634.35,
+          "mediana_absoluta": 445.375
+        },
+        "residuo_c_shake": {
+          "min": -535.25,
+          "max": 780.5,
+          "media_absoluta": 296.3375,
+          "mediana_absoluta": 299.125
+        }
+      },
+      "epam_percentual": {
+        "fixo": 1.2605299011696574,
+        "shake": 0.01587270380556734
+      }
+    },
+    "8": {
+      "treino_k": [
+        1,
+        4
+      ],
+      "n_treino": 60,
+      "n_teste": 30,
+      "parametros": {
+        "F": 7262780.5,
+        "D0": 49155.0,
+        "beta": 1248.0,
+        "F_por_H": {
+          "16": 7026915.0,
+          "17": 7262036,
+          "18": 7495587
+        }
+      },
+      "residuos": {
+        "residuo_entrega": {
+          "min": -1.5,
+          "max": -1.5,
+          "media_absoluta": 1.5,
+          "mediana_absoluta": 1.5
+        },
+        "residuo_publicacao_fixo": {
+          "min": -236068.5,
+          "max": 236654.5,
+          "media_absoluta": 141102.13333333333,
+          "mediana_absoluta": 233415.5
+        },
+        "residuo_publicacao_shake": {
+          "min": -1792,
+          "max": 3848,
+          "media_absoluta": 1214.7333333333333,
+          "mediana_absoluta": 989.0
+        },
+        "residuo_c_fixo": {
+          "min": -29510.0625,
+          "max": 29580.3125,
+          "media_absoluta": 17637.766666666666,
+          "mediana_absoluta": 29175.4375
+        },
+        "residuo_c_shake": {
+          "min": -225.5,
+          "max": 479.5,
+          "media_absoluta": 151.24166666666667,
+          "mediana_absoluta": 123.625
+        }
+      },
+      "epam_percentual": {
+        "fixo": 1.8315630768125104,
+        "shake": 0.015659447713645004
+      }
+    }
+  },
+  "agrupado": {
+    "residuo_entrega": {
+      "min": -3.0,
+      "max": 1.0,
+      "media_absoluta": 1.8333333333333333,
+      "mediana_absoluta": 1.5
+    },
+    "residuo_publicacao_fixo": {
+      "min": -238060.0,
+      "max": 236763.5,
+      "media_absoluta": 122869.84444444445,
+      "mediana_absoluta": 231469.5
+    },
+    "residuo_publicacao_shake": {
+      "min": -3017,
+      "max": 3848,
+      "media_absoluta": 1218.2722222222221,
+      "mediana_absoluta": 1057.0
+    },
+    "residuo_c_fixo": {
+      "min": -238063.0,
+      "max": 234749.0,
+      "media_absoluta": 58081.26111111111,
+      "mediana_absoluta": 29083.5625
+    },
+    "residuo_c_shake": {
+      "min": -3020.0,
+      "max": 1551.0,
+      "media_absoluta": 568.0375,
+      "mediana_absoluta": 306.125
+    }
+  },
+  "modelo_probabilistico": {
+    "hipotese": "palavras de 16 bits uniformes e independentes nos dois fluxos",
+    "p_aceitar": 0.9375762939453125,
+    "p_B8": 0.4074638798296494,
+    "p_B9": 0.5925361201703506,
+    "p_B_maior9": 7.772550176210595e-19,
+    "p_H16": 0.16602681336583094,
+    "p_H17": 0.48287413292763687,
+    "p_H18": 0.3510990537065322
+  },
+  "comparacao": {
+    "ZKNOX_falcon": {
+      "n": 90,
+      "eam_gas": {
+        "fixo": 58081.26111111111,
+        "shake": 568.0375
+      },
+      "epam_percentual": {
+        "fixo": 1.6343102667811753,
+        "shake": 0.016222102299582035
+      },
+      "faixas_publicacao": {
+        "16": {
+          "n": 20,
+          "min": 7024807,
+          "media": 7027515.85,
+          "mediana": 7027886.5,
+          "max": 7029378
+        },
+        "17": {
+          "n": 43,
+          "min": 7259949,
+          "media": 7262372.348837209,
+          "mediana": 7262036,
+          "max": 7265689
+        },
+        "18": {
+          "n": 27,
+          "min": 7494112,
+          "media": 7496209.259259259,
+          "mediana": 7496255,
+          "max": 7499435
+        }
+      }
+    },
+    "falcon8": {
+      "n": 90,
+      "eam_gas": {
+        "fixo": 7716.3125,
+        "shake": 306.9916666666667
+      },
+      "epam_percentual": {
+        "fixo": 1.5109211267708365,
+        "shake": 0.06329180275100413
+      },
+      "faixas_publicacao": {
+        "16": {
+          "n": 20,
+          "min": 840872,
+          "media": 842035.85,
+          "mediana": 842193.5,
+          "max": 843071
+        },
+        "17": {
+          "n": 43,
+          "min": 871870,
+          "media": 873168.6279069767,
+          "mediana": 873030,
+          "max": 875997
+        },
+        "18": {
+          "n": 27,
+          "min": 902816,
+          "media": 903831.074074074,
+          "mediana": 903772,
+          "max": 906203
+        }
+      }
+    },
+    "EIP-8052": {
+      "n": 90,
+      "eam_gas": {
+        "fixo": 12.944444444444445,
+        "shake": 12.96111111111111
+      },
+      "epam_percentual": {
+        "fixo": 0.010062861887238672,
+        "shake": 0.01034035893392168
+      },
+      "faixas_publicacao": {
+        "16": {
+          "n": 20,
+          "min": 118121,
+          "media": 118166,
+          "mediana": 118169.0,
+          "max": 118205
+        },
+        "17": {
+          "n": 43,
+          "min": 118097,
+          "media": 118166.76744186046,
+          "mediana": 118169,
+          "max": 118253
+        },
+        "18": {
+          "n": 27,
+          "min": 118109,
+          "media": 118159.22222222222,
+          "mediana": 118157,
+          "max": 118229
+        }
+      }
+    },
+    "EIP-8052 + piso 7623": {
+      "n": 90,
+      "eam_gas": {
+        "fixo": 32.544444444444444,
+        "shake": 32.68611111111111
+      },
+      "epam_percentual": {
+        "fixo": 0.021746562208222422,
+        "shake": 0.02253373660084743
+      },
+      "faixas_publicacao": {
+        "16": {
+          "n": 20,
+          "min": 151170,
+          "media": 151282.5,
+          "mediana": 151290.0,
+          "max": 151380
+        },
+        "17": {
+          "n": 43,
+          "min": 151110,
+          "media": 151284.41860465117,
+          "mediana": 151290,
+          "max": 151500
+        },
+        "18": {
+          "n": 27,
+          "min": 151140,
+          "media": 151265.55555555556,
+          "mediana": 151260,
+          "max": 151440
+        }
+      }
+    },
+    "EIP-8052 + piso 7976": {
+      "n": 90,
+      "eam_gas": {
+        "fixo": 1.8333333333333333,
+        "shake": 1.8333333333333333
+      },
+      "epam_percentual": {
+        "fixo": 0.001217081178844735,
+        "shake": 0.001217081178844735
+      },
+      "faixas_publicacao": {
+        "16": {
+          "n": 20,
+          "min": 250632,
+          "media": 250632,
+          "mediana": 250632.0,
+          "max": 250632
+        },
+        "17": {
+          "n": 43,
+          "min": 250632,
+          "media": 250632,
+          "mediana": 250632,
+          "max": 250632
+        },
+        "18": {
+          "n": 27,
+          "min": 250632,
+          "media": 250632,
+          "mediana": 250632,
+          "max": 250632
+        }
+      }
+    }
+  },
+  "frequencias_shake": {
+    "16": {
+      "observado": 20,
+      "esperado": 14.942413202924785
+    },
+    "17": {
+      "observado": 43,
+      "esperado": 43.45867196348732
+    },
+    "18": {
+      "observado": 27,
+      "esperado": 31.598914833587898
+    }
+  }
+}

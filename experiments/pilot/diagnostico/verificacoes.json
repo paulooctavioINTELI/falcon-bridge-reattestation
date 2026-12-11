@@ -1,0 +1,180 @@
+{
+  "vetores_sha256": "b1d3cbe7acaac3d160a868664979303ae7ebbfd264ef68451a4fcca700936365",
+  "fork": "Cancun",
+  "tipo": "diagnóstico separado da métrica por entrega",
+  "assinaturas": [
+    {
+      "k": 1,
+      "membro": 0,
+      "recibo": {
+        "action": "verify",
+        "phase": "diagnostico",
+        "id": null,
+        "block": 2,
+        "block_hash": "0xf2974e0c03045af9c2ca2904d38a0672e4bafd59b192a2ebdadc5abf34ad92eb",
+        "transaction_hash": "0x88979790b36b25893b802b9d95f25cc4ef07337912f816e359d2c4e7339de19b",
+        "from": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
+        "to": "0xF2E246BB76DF876Cef8b38ae84130F4F55De395b",
+        "contract_address": null,
+        "gas_used": 3738916,
+        "calldata_bytes": 2404,
+        "zero_bytes": 520,
+        "calldata_sha256": "7bab8fe5f70fae9f4b84f89df47727b211c8740e7d2e20d54e7be00ec0e82a8a",
+        "status": 1,
+        "logs": []
+      },
+      "gas_intrinseco": 53224,
+      "gas_execucao": 3685692,
+      "candidatos_uint16": 548,
+      "blocos_shake256_de_136_bytes": 9
+    },
+    {
+      "k": 1,
+      "membro": 1,
+      "recibo": {
+        "action": "verify",
+        "phase": "diagnostico",
+        "id": null,
+        "block": 3,
+        "block_hash": "0xbf4cf9e82989c0b31d0b4fb7bfdf78d17509536c38a68e3d6a0368fc4ea0efdb",
+        "transaction_hash": "0xa321d057bf309a5625b7164f4e69577cbff039d490212d9778b14e583dc483c6",
+        "from": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
+        "to": "0xF2E246BB76DF876Cef8b38ae84130F4F55De395b",
+        "contract_address": null,
+        "gas_used": 3740446,
+        "calldata_bytes": 2404,
+        "zero_bytes": 515,
+        "calldata_sha256": "d1a81a0d74328a6d2004580902520be15771c9c96da17433a8dd6a01f718a1d2",
+        "status": 1,
+        "logs": []
+      },
+      "gas_intrinseco": 53284,
+      "gas_execucao": 3687162,
+      "candidatos_uint16": 554,
+      "blocos_shake256_de_136_bytes": 9
+    },
+    {
+      "k": 4,
+      "membro": 0,
+      "recibo": {
+        "action": "verify",
+        "phase": "diagnostico",
+        "id": null,
+        "block": 4,
+        "block_hash": "0x9e32f808ae72f8ff5fe66d4ae72fc786e3eef5a38e7ef020a19b1626c7fd5241",
+        "transaction_hash": "0x9440af85ac498367e10dc821289c287d0b29ba0d0d58a587832d951affbd6537",
+        "from": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
+        "to": "0xF2E246BB76DF876Cef8b38ae84130F4F55De395b",
+        "contract_address": null,
+        "gas_used": 3505437,
+        "calldata_bytes": 2404,
+        "zero_bytes": 528,
+        "calldata_sha256": "d58fe5eddc4913f511dcde29edc46dcfc6a34735b387099e35bd587a6cb27ef0",
+        "status": 1,
+        "logs": []
+      },
+      "gas_intrinseco": 53128,
+      "gas_execucao": 3452309,
+      "candidatos_uint16": 542,
+      "blocos_shake256_de_136_bytes": 8
+    },
+    {
+      "k": 4,
+      "membro": 1,
+      "recibo": {
+        "action": "verify",
+        "phase": "diagnostico",
+        "id": null,
+        "block": 5,
+        "block_hash": "0x3a4c496109761c9700304bc4fd2b1bba09938be03e0dced7469dd83fb9752844",
+        "transaction_hash": "0x2f15f2a1d01a26bfd53acdb97e74c4b43d7046b819ac89ad9821dbf81b37acd9",
+        "from": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
+        "to": "0xF2E246BB76DF876Cef8b38ae84130F4F55De395b",
+        "contract_address": null,
+        "gas_used": 3505182,
+        "calldata_bytes": 2404,
+        "zero_bytes": 488,
+        "calldata_sha256": "f4a672f9364fd50fdd2c711655eea9a43ba550837f56cac31e57c69585c64af1",
+        "status": 1,
+        "logs": []
+      },
+      "gas_intrinseco": 53608,
+      "gas_execucao": 3451574,
+      "candidatos_uint16": 539,
+      "blocos_shake256_de_136_bytes": 8
+    },
+    {
+      "k": 8,
+      "membro": 0,
+      "recibo": {
+        "action": "verify",
+        "phase": "diagnostico",
+        "id": null,
+        "block": 6,
+        "block_hash": "0x8364b4b8c5d5aabe67c57aceb3e6fa92a5b0db5161c817cfa6014e1b726f5a6a",
+        "transaction_hash": "0x5201f7b211e77329b4f3bc5920d68b5ee8034df232b0d87d75e892c03f77fbc6",
+        "from": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
+        "to": "0xF2E246BB76DF876Cef8b38ae84130F4F55De395b",
+        "contract_address": null,
+        "gas_used": 3505682,
+        "calldata_bytes": 2404,
+        "zero_bytes": 528,
+        "calldata_sha256": "072270d24666c8247e0de0de8519630f9d2be01bbf0bf1f68a0cecb1cf26e9a8",
+        "status": 1,
+        "logs": []
+      },
+      "gas_intrinseco": 53128,
+      "gas_execucao": 3452554,
+      "candidatos_uint16": 543,
+      "blocos_shake256_de_136_bytes": 8
+    },
+    {
+      "k": 8,
+      "membro": 1,
+      "recibo": {
+        "action": "verify",
+        "phase": "diagnostico",
+        "id": null,
+        "block": 7,
+        "block_hash": "0xb7d94c7de9b017ac82076cff8cbe3be1e8aec36e7622140dd329bfbe1f76eb54",
+        "transaction_hash": "0x40dc15a46ec2df04d7739e516fdae592033f92eb908016338c3042dbbcf70a7a",
+        "from": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
+        "to": "0xF2E246BB76DF876Cef8b38ae84130F4F55De395b",
+        "contract_address": null,
+        "gas_used": 3506155,
+        "calldata_bytes": 2404,
+        "zero_bytes": 509,
+        "calldata_sha256": "66ee84e3e9c3792962dc5aed5dd029561aa54400480918c31e866dc93950bb20",
+        "status": 1,
+        "logs": []
+      },
+      "gas_intrinseco": 53356,
+      "gas_execucao": 3452799,
+      "candidatos_uint16": 544,
+      "blocos_shake256_de_136_bytes": 8
+    }
+  ],
+  "cenarios": [
+    {
+      "k": 1,
+      "gas_publicacao": 7496584,
+      "gas_intrinseco_publicacao": 85024,
+      "soma_execucao_verify_isolado": 7372854,
+      "diferenca_publicacao_menos_intrinseco_menos_verificacoes": 38706
+    },
+    {
+      "k": 4,
+      "gas_publicacao": 7027841,
+      "gas_intrinseco_publicacao": 85252,
+      "soma_execucao_verify_isolado": 6903883,
+      "diferenca_publicacao_menos_intrinseco_menos_verificacoes": 38706
+    },
+    {
+      "k": 8,
+      "gas_publicacao": 7029059,
+      "gas_intrinseco_publicacao": 85000,
+      "soma_execucao_verify_isolado": 6905353,
+      "diferenca_publicacao_menos_intrinseco_menos_verificacoes": 38706
+    }
+  ]
+}

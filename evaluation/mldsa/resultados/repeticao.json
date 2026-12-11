@@ -1,0 +1,12 @@
+{
+  "execucoes": 2,
+  "publicacoes_por_execucao": 90,
+  "entregas_recuperadas_por_execucao": 390,
+  "campos_conferidos": [
+    "gas_used",
+    "calldata_sha256",
+    "status",
+    "logs"
+  ],
+  "n_amostral_por_raiz": 30
+}

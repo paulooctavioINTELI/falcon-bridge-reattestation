@@ -1,0 +1,9 @@
+# Verificação isolada e variação de gas por assinatura
+
+Execute `python diagnostico/verificar_gas.py` a partir da pasta `experimento`, com o ambiente e o compilador especificados no roteiro principal. O script usa os vetores publicados em `vetores/falcon.json` e os recibos da bridge em `resultados/recibos.json`, então grava `diagnostico/verificacoes.json`. São seis novas transações sem lista de acesso, cada qual com uma única chamada ao mesmo verificador íntegro em uma EVM local Cancun. Para cada vetor, uma chamada de consulta também confirma que o verificador retorna verdadeiro.
+
+Cada recibo inclui bytes totais e nulos de calldata, status e gas da transação. Para isolar a execução, subtraímos o gas intrínseco, que inclui 21.000 de base, 4 para cada byte zero e 16 para cada byte diferente de zero. A comparação com a publicação usa a soma do gas de execução das duas verificações diretas. As verificações deste diagnóstico não entram na métrica principal de recuperação.
+
+Para rastrear a origem da variação, o script refaz a leitura SHAKE256 sobre o salt seguido do digest assinado de 32 bytes. Conta as palavras de 16 bits lidas até encontrar 512 valores menores que 61.445. O verificador lê blocos de 136 bytes, com 68 palavras por bloco. Essa contagem acompanha a implementação vendorizada em `src/ZKNOX_HashToPoint.sol` (função `hashToPointNIST`) e `src/ZKNOX_shake.sol` (função `shakeSqueeze`). Uma chamada de extração completa aciona uma permutação no final da função, além da permutação inicial em `shakePad`. A contagem do script registra blocos extraídos.
+
+O campo final por cenário é o gas da publicação menos o seu gas intrínseco e menos a soma das execuções isoladas. Trata-se de uma diferença entre duas formas distintas de chamar o verificador. A tabela permite localizar a variação entre cenários sem atribuir um custo exato a uma instrução individual. Horários e hashes de bloco podem diferir em outra execução.
