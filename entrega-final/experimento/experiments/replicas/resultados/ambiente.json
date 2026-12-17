@@ -1,0 +1,22 @@
+{
+  "python": "3.12.16",
+  "versoes": {
+    "pqcrypto": "0.3.4",
+    "web3": "7.13.0",
+    "eth-tester": "0.13.0b1",
+    "py-evm": "0.12.1b1",
+    "eth-abi": "6.0.0",
+    "eth-keys": "0.8.0"
+  },
+  "solc": "0.8.25+commit.b61c2a91",
+  "fork": "Cancun",
+  "otimizacao_runs": 10000,
+  "viaIR": false,
+  "limite_gas": 30000000,
+  "bloco_corte": 5,
+  "sha256_vetores": "7261e6df698a4a1ae12627a55edde66415687bf1a721f9293e5d40211a6a1b7d",
+  "sha256_modelos_runtime": [
+    "431356b821fa7c2734f9048b4201d20b3ea11ad8b2c4367589fff9c5903a9d26",
+    "776b104c00dab2f3875a0a1dc5b20fb6309e21e98247678f69b07b8d786b4a71"
+  ]
+}

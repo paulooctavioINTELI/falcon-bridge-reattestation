@@ -1,0 +1,11 @@
+{
+  "path": "solc-linux-amd64-v0.8.25+commit.b61c2a91",
+  "version": "0.8.25",
+  "build": "commit.b61c2a91",
+  "longVersion": "0.8.25+commit.b61c2a91",
+  "keccak256": "0xce0797c0c76867d0bf6a1557961af6b9252faeee4f4802ce91d0b51c9b44e7c4",
+  "sha256": "0xc42aada7a52057ddbed93ec011235e256c564c440b68dbaac5ae482babbb3d6d",
+  "urls": [
+    "dweb:/ipfs/QmV7iyWgYrW9B3NzKe3SHZU9hN9MkHFVrGCHxA13MhmMqX"
+  ]
+}

@@ -1,0 +1,8 @@
+# Retain the exact bytes used by SHA256.json on all platforms.
+* -text
+*.gz binary
+*.pdf binary
+**/vendor/** linguist-vendored
+**/resultados/** linguist-generated
+**/recibos/** linguist-generated
+**/saidas/** linguist-generated

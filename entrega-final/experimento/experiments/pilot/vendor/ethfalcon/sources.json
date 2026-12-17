@@ -1,0 +1,86 @@
+[
+  {
+    "path": "LICENSE.txt",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/LICENSE.txt",
+    "git_blob": "95b88d5742f61a99ae6e604cdc1d85ddba603d58",
+    "sha256": "f996538f1cb9c5158cabe198179aeaea9f8093aeadd6aff6914b18cc729ac6f3"
+  },
+  {
+    "path": "foundry.toml",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/foundry.toml",
+    "git_blob": "dcac7685c46c22e9ab012a031c24896ae06ddddd",
+    "sha256": "5014a1a6492a02e189dc0bcd32773b03be7ada12fce1d7f73a699b518d5ff2cf"
+  },
+  {
+    "path": "lib/InterfaceVerifier/LICENSE",
+    "upstream": "https://github.com/ZKNOXHQ/InterfaceVerifier/blob/5ec0596c7fad2fcdde8bdb2dd50565858c84007c/LICENSE",
+    "git_blob": "8c32b4e87fac93bd62acd0121f0e6f9a90afd9dd",
+    "sha256": "21c64be56399603b092db2f1c1362994621c67d1a574f07321ca704cc591d9b8"
+  },
+  {
+    "path": "lib/InterfaceVerifier/src/IVerifier.sol",
+    "upstream": "https://github.com/ZKNOXHQ/InterfaceVerifier/blob/5ec0596c7fad2fcdde8bdb2dd50565858c84007c/src/IVerifier.sol",
+    "git_blob": "78fa043a2fd8aac8f8c3b63ff6a99a3743b2eefa",
+    "sha256": "478e4c4339f756d38ee7117c5148dd289255ffe88e6ea6b2e4bd36eeffdb7b8f"
+  },
+  {
+    "path": "lib/sstore2/LICENSE.md",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/lib/sstore2/LICENSE.md",
+    "git_blob": "f805a92c83fb56a3e0f0c3ec25038924b51fc420",
+    "sha256": "22d31c3c9381251fd542f1b27120cd278c8819de586a7372d4c9a68fc0c4f2dc"
+  },
+  {
+    "path": "lib/sstore2/contracts/SSTORE2.sol",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/lib/sstore2/contracts/SSTORE2.sol",
+    "git_blob": "980241428dbb90b0c27c3654b479e3bbe4c2efd3",
+    "sha256": "a4a058c2248528c28ab4cf2089915c8fa0486384c478090357fafe860277530f"
+  },
+  {
+    "path": "lib/sstore2/contracts/utils/Bytecode.sol",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/lib/sstore2/contracts/utils/Bytecode.sol",
+    "git_blob": "a37b956c031dc500ed9fa93fb612f8bab42527c4",
+    "sha256": "de238f0eeb156f81293e0c5a7bd348ee9e0bcc8ce7497613bff9706c152ab1b3"
+  },
+  {
+    "path": "src/ZKNOX_HashToPoint.sol",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/src/ZKNOX_HashToPoint.sol",
+    "git_blob": "f24b6fdc0768815975f2c58718eacf18498ba315",
+    "sha256": "ff1245a7588ba45a390bb6eec7bd140127dfb5e674829a43673d5097ad73430f"
+  },
+  {
+    "path": "src/ZKNOX_NTT_falcon.sol",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/src/ZKNOX_NTT_falcon.sol",
+    "git_blob": "34da7f5d5b6d1c62967a360481c246a294576279",
+    "sha256": "1d5193f1d114fd9e05b5517d9c586c221f65c583fd041c72c3f5bc1763b5d506"
+  },
+  {
+    "path": "src/ZKNOX_common.sol",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/src/ZKNOX_common.sol",
+    "git_blob": "1e9941188b7f91da3d006ea3068db1e2835aee6d",
+    "sha256": "b5dd7df872d1be53c8762410553208f036895bb103f980bc32f5b0648f77ee28"
+  },
+  {
+    "path": "src/ZKNOX_falcon.sol",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/src/ZKNOX_falcon.sol",
+    "git_blob": "cc38b34eea937b6ee0c9af2d0ce866d2e65de542",
+    "sha256": "f1acb0c96fc77c6f79535d7a88ddeb5f9e64890ebee5e839d428618dda0b2ef0"
+  },
+  {
+    "path": "src/ZKNOX_falcon_core.sol",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/src/ZKNOX_falcon_core.sol",
+    "git_blob": "5baa979cd85e332fb2f4539aca6fa6a7947777a8",
+    "sha256": "53b7a482f5ff01c84726b0d82c004687e56657c772cd29f0d8b4286bec05bb46"
+  },
+  {
+    "path": "src/ZKNOX_falcon_utils.sol",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/src/ZKNOX_falcon_utils.sol",
+    "git_blob": "66affce5cae06484a06dc0ab01c3c7175bb3b1db",
+    "sha256": "b1fdf647044b132d64bf8deae59c8770e659ec73183e5c4b545d7cddabddbcf9"
+  },
+  {
+    "path": "src/ZKNOX_shake.sol",
+    "upstream": "https://github.com/ZKNoxHQ/ETHFALCON/blob/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152/src/ZKNOX_shake.sol",
+    "git_blob": "5b39450068921d10fa81cd7aedeaad051e09d72a",
+    "sha256": "f132cd30cafd67104c459939972666440d0574cf54bcebc2568ae089a2eeb097"
+  }
+]

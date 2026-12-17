@@ -1,5 +1,22 @@
 # Falcon bridge reattestation
 
+## Final study (December 2026)
+
+**[Read the final paper (PDF)](entrega-final/Artigo_Falcon_512.pdf)** · [LaTeX source](entrega-final/Artigo_Falcon_512.tex) · [Reproduction guide (Portuguese)](entrega-final/README.md) · [Additional experiments and raw data](entrega-final/extensao/)
+
+The final submission evaluates gas predictability on 15 new Merkle roots, 300 publications and 1,300 recovered deliveries using two new signer pairs. The mean absolute percentage error per recovered message falls from **1.731%** before signing to **0.014%** with the SHAKE256 output-block count. For the same sample, using the RPC gas limit as a consumption forecast yields 0.465% error; sequential simulation agrees with the consumption recorded in all 1,600 receipts. The count is a budgeting model, not a safe execution gas limit. Additional experiments assess quorums of three, four and five signatures; all ten five-signature publications exceeded the Fusaka per-transaction cap when applied to the Cancun measurements.
+
+Reproduce the original and final results offline with Python 3.12 (standard library only):
+
+```sh
+cd entrega-final
+python3.12 conferir_tudo.py
+```
+
+This checks the recorded artifacts and recomputes the tables; it does not execute EVM bytecode. See the [final guide](entrega-final/README.md) for local replay instructions. The original experiment is preserved below and as an immutable snapshot in `entrega-final/experimento/`.
+
+## Original experiment (baseline)
+
 **How much gas does a bridge need to recover messages that are still awaiting authorization when it retires ECDSA?**
 
 [Reproduction guide in Portuguese](docs/reproduction.pt-BR.md) · [Bridge contract](experiments/pilot/contratos/Destino.sol) · [Prediction errors](evaluation/model/saidas/resumo.json) · [Gas by verifier](evaluation/sensitivity/resumo.csv)

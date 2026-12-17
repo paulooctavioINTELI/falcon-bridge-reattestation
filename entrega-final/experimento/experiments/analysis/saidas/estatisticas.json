@@ -1,0 +1,93 @@
+{
+  "n_boot": 20000,
+  "semente_por_k": "251211+k",
+  "grupos": [
+    {
+      "k": 1,
+      "n": 30,
+      "pub_min": 7024807,
+      "pub_med": 7262013.0,
+      "pub_max": 7497619,
+      "pub_ic_inf": 7261119.5,
+      "pub_ic_sup": 7378720.0,
+      "provas": 49155,
+      "custo_min": 7073962.0,
+      "custo_med": 7311168.0,
+      "custo_max": 7546774.0,
+      "custo_ic_inf": 7310274.5,
+      "custo_ic_sup": 7427875.0,
+      "blocos16": 7,
+      "blocos17": 13,
+      "blocos18": 10
+    },
+    {
+      "k": 4,
+      "n": 30,
+      "pub_min": 7025893,
+      "pub_med": 7263043.5,
+      "pub_max": 7498791,
+      "pub_ic_inf": 7261865.5,
+      "pub_ic_sup": 7263566.0,
+      "provas": 206604,
+      "custo_min": 1808124.25,
+      "custo_med": 1867411.875,
+      "custo_max": 1926348.75,
+      "custo_ic_inf": 1867117.375,
+      "custo_ic_sup": 1867542.5,
+      "blocos16": 5,
+      "blocos17": 18,
+      "blocos18": 7
+    },
+    {
+      "k": 8,
+      "n": 30,
+      "pub_min": 7026712,
+      "pub_med": 7262571.5,
+      "pub_max": 7499435,
+      "pub_ic_inf": 7261457.0,
+      "pub_ic_sup": 7380166.0,
+      "provas": 423180,
+      "custo_min": 931236.5,
+      "custo_med": 960718.9375,
+      "custo_max": 990326.875,
+      "custo_ic_inf": 960579.625,
+      "custo_ic_sup": 975418.25,
+      "blocos16": 8,
+      "blocos17": 12,
+      "blocos18": 10
+    }
+  ],
+  "por_blocos": {
+    "16": {
+      "n": 20,
+      "min": 7024807,
+      "med": 7027886.5,
+      "max": 7029378
+    },
+    "17": {
+      "n": 43,
+      "min": 7259949,
+      "med": 7262036,
+      "max": 7265689
+    },
+    "18": {
+      "n": 27,
+      "min": 7494112,
+      "med": 7496255,
+      "max": 7499435
+    }
+  },
+  "reducao_medianas_1_8": 0.8685956966793815,
+  "pares_pub_1_maior_4": 397,
+  "pares_pub_1_igual_4": 0,
+  "diferenca_mediana_pub_1_4": -1030.5,
+  "ic_diferenca_pub_1_4": [
+    -2254.5,
+    115911.0
+  ],
+  "teste_piso_7623": {
+    "recibos": 480,
+    "acionados": 0,
+    "folga_minima": 25581
+  }
+}

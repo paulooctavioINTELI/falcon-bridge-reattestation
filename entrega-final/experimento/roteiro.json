@@ -1,0 +1,45 @@
+{
+  "offline": [
+    {
+      "script": "evaluation/model/validar_modelo.py",
+      "saidas": [
+        "evaluation/model/saidas/validacao.csv",
+        "evaluation/model/saidas/resumo.json"
+      ]
+    },
+    {
+      "script": "evaluation/mldsa/conferir.py",
+      "args": [
+        "--saida",
+        "evaluation/mldsa/resumo.csv"
+      ],
+      "saidas": [
+        "evaluation/mldsa/resumo.csv"
+      ]
+    },
+    {
+      "script": "evaluation/traffic/conferir_escala.py",
+      "stdout": "evaluation/fila_escala.json"
+    },
+    {
+      "script": "evaluation/sensitivity/resumir.py",
+      "args": [
+        "--saida",
+        "evaluation/sensitivity/resumo.csv"
+      ],
+      "saidas": [
+        "evaluation/sensitivity/resumo.csv"
+      ]
+    }
+  ],
+  "evm": [
+    {
+      "script": "evaluation/mldsa/medir.py",
+      "saida": "evaluation/mldsa/resultados"
+    },
+    {
+      "script": "evaluation/sensitivity/medir.py",
+      "saida": "evaluation/sensitivity/recibos"
+    }
+  ]
+}

@@ -1,0 +1,556 @@
+% Artigo para a disciplina. Formato acadêmico em duas colunas, sem identidade editorial da revista.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[provide=*,english,main=brazilian]{babel}
+\usepackage[top=2.4cm,bottom=1.95cm,left=1.75cm,right=1.75cm,columnsep=0.72cm,headheight=14pt]{geometry}
+\usepackage{mathptmx,microtype,amsmath,booktabs,array,graphicx,xcolor}
+\renewcommand{\ttdefault}{lmtt}
+\definecolor{azul}{HTML}{193E57}
+\definecolor{ferrugem}{HTML}{934120}
+\usepackage{needspace,caption,titlesec,fancyhdr,xurl}
+\usepackage[unicode,colorlinks=true,allcolors=azul]{hyperref}
+\urlstyle{same}
+\captionsetup{font=small,labelfont={bf,color=azul},labelsep=period,skip=5pt}
+\captionsetup[table]{position=above}
+\setlength{\parskip}{1.1pt plus .3pt minus .3pt}
+\setlength{\parindent}{1.35em}
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.19}
+\linespread{1.061}
+\titleformat{\section}{\large\bfseries\raggedright\color{azul}}{\thesection}{.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{13pt plus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 1pt}{5pt}
+\titlespacing*{\paragraph}{0pt}{6pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}Reatestação com Falcon-512 em pontes entre blockchains}
+\fancyhead[R]{\small Paulo Octavio de Paula}
+\fancyfoot[R]{\small\thepage}
+\fancypagestyle{inicio}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\thepage}}
+\raggedbottom
+\setlength{\intextsep}{12pt plus 1pt minus 2pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{16pt plus 2pt minus 2pt}
+\newcommand{\tabfonte}{\fontsize{9.55}{11.5}\selectfont}
+\newcommand{\inicio}[1]{\Needspace{5\baselineskip}\subsection{#1}}
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\emergencystretch}{2em}
+\newcommand{\gas}{\textit{gas}}
+\hypersetup{pdftitle={Custo e previsibilidade da reatestação com Falcon-512 em pontes entre blockchains},pdfauthor={Paulo Octavio de Paula},pdflang={pt-BR}}
+\begin{document}
+\twocolumn[{
+\thispagestyle{inicio}
+\noindent{\fontsize{19}{22}\selectfont\bfseries\color{azul}Custo e previsibilidade da reatestação com Falcon-512\\em pontes entre blockchains\par}
+\vspace{4pt}
+\noindent{\large\itshape Cost and predictability of Falcon-512 reattestation in blockchain bridges\par}
+\vspace{12pt}
+\noindent{\large\bfseries Paulo Octavio de Paula\par}
+\noindent Inteli -- Instituto de Tecnologia e Liderança, São Paulo, SP, Brasil\par
+\vspace{11pt}\hrule\vspace{10pt}
+\small
+\noindent\textbf{Resumo.} Quando uma ponte troca ECDSA por Falcon-512, mensagens sem autorização podem exigir o registro de uma nova raiz de Merkle. O custo varia mesmo quando os signatários e a raiz permanecem os mesmos. Estimamos o consumo por mensagem a partir do número de blocos de saída SHAKE256 que o contrato lê ao verificar as assinaturas. Ajustamos o modelo em 90 publicações e o testamos em 300 outras, com 15 novas raízes e duas novas duplas de signatários. No \texttt{ZKNOX\_falcon}, conhecer os sais reduziu o erro percentual absoluto médio de 1,731\% para 0,014\%. A simulação completa reproduziu o consumo dos 1.600 recibos. A previsão local permite elaborar um orçamento sem consultar um nó, mas usá-la como limite de execução fez as 300 chamadas reverterem.\par
+\noindent\textbf{Palavras-chave.} interoperabilidade entre blockchains, Falcon-512, verificação de assinaturas, custo de execução.\par
+\medskip
+\begin{otherlanguage}{english}
+\noindent\textbf{Abstract.} When a bridge replaces ECDSA with Falcon-512, messages awaiting authorization may require a new Merkle root. Publication costs vary even for a fixed root and the same signers. We predicted gas per recovered message by counting the SHAKE256 output blocks read during signature verification. We fitted the model to 90 publications and tested it on 300 further publications covering 15 new roots and two new signer pairs. For \texttt{ZKNOX\_falcon}, observing the salts reduced mean absolute percentage error from 1.731\% to 0.014\%. Full simulation matched gas consumption across all 1,600 receipts. The local estimate supports budgeting without querying a node. Using predicted publication consumption as a gas limit caused all 300 test calls to revert.\par
+\noindent\textbf{Keywords.} blockchain interoperability, Falcon-512, signature verification, execution cost.
+\end{otherlanguage}
+\vspace{10pt}\hrule\vspace{10pt}
+}]
+\section{Introdução}
+Considere dois depósitos feitos na mesma rede, com poucos segundos de diferença. Antes que a aplicação na Ethereum libere os créditos, a ponte deixa de aceitar novas autorizações com ECDSA (\emph{Elliptic Curve Digital Signature Algorithm})~\cite{ecdsa}. Os dois depósitos continuam pendentes, embora só um ainda dependa de assinaturas do comitê da ponte.
+
+Esse comitê observa a rede de origem e assina a raiz de Merkle de um lote de mensagens. Essa raiz é um resumo criptográfico que permite verificar a inclusão de cada mensagem no lote~\cite{merkle}. O contrato de destino primeiro registra a raiz e só depois executa as mensagens. O protocolo CCIP da Chainlink também separa essas duas etapas~\cite{cciparch}.
+
+Suponha que a raiz do primeiro depósito já tenha sido aceita. Uma prova de inclusão basta para liberar o crédito. O segundo depósito, fora dos lotes aceitos, requer nova autorização. Chamamos de \emph{reatestação} o procedimento em que o comitê confere o depósito na origem e assina uma nova raiz, agora com Falcon-512. O quórum exigido é de dois dos três membros do comitê.
+
+Quando várias mensagens precisam de reatestação, o comitê pode reuni-las sob uma única raiz. O custo de registrar a raiz é então dividido pelo número de mensagens recuperadas. Expressamos esse custo em \gas{}, unidade de esforço computacional da máquina virtual Ethereum (EVM)~\cite{gas}.
+
+No piloto, registrar a raiz de uma única mensagem custou 468.743 unidades de \gas{} a mais do que registrar a de quatro. As chamadas tinham o mesmo tamanho e exigiam duas assinaturas Falcon-512.
+
+\emph{Com que precisão se pode prever o custo por mensagem recuperada no corte da ECDSA, antes e depois de o comitê produzir as assinaturas Falcon-512?}
+
+Simulamos uma migração preventiva para assinaturas pós-quânticas, preservando as raízes aceitas antes do corte. Repetimos as publicações com assinaturas diferentes sobre cada nova raiz. Para reconstruir o desafio criptográfico do Falcon, o verificador lê blocos de saída de SHAKE256~\cite{falcon,ethfalcon}. A quantidade lida pode variar entre assinaturas de uma mesma mensagem.
+
+Medimos o efeito dessa contagem em dois verificadores em Solidity e sob uma tarifa nativa simulada. Em seguida, testamos a previsão em raízes e chaves novas. A comparação com dois métodos de um nó Ethereum distingue quanto a ponte consome de quanto precisa disponibilizar para a chamada terminar.
+
+\begin{figure*}[!t]
+\centering
+\setlength{\unitlength}{1.05mm}
+\begin{picture}(150,49)
+\small
+\put(29,44){\makebox(47,4){Antes da mudança}}
+\put(77,44){\makebox(18,4){\color{ferrugem}\bfseries Corte $B$}}
+\put(100,44){\makebox(41,4){Depois da mudança}}
+\put(87,4){\color{ferrugem}\line(0,1){38}}
+\put(5,31){\makebox(21,4)[l]{\bfseries $m_1$}}
+\put(5,14){\makebox(21,4)[l]{\bfseries $m_2$}}
+\put(26,30){\color{azul}\vector(1,0){117}}
+\put(26,13){\color{azul}\vector(1,0){117}}
+\put(37,30){\circle*{1.8}}\put(37,32){\makebox(0,4){envio}}
+\put(66,30){\circle*{1.8}}\put(66,32){\makebox(0,4){raiz aceita}}
+\put(115,30){\circle*{1.8}}\put(115,32){\makebox(0,4){execução por prova}}
+\put(37,13){\circle*{1.8}}\put(37,15){\makebox(0,4){envio}}
+\put(103,13){\circle*{1.8}}\put(103,15){\makebox(0,4){nova raiz}}
+\put(103,8){\makebox(0,3){\footnotesize(quórum Falcon)}}
+\put(133,13){\circle*{1.8}}\put(133,15){\makebox(0,4){execução}}
+\end{picture}
+\caption{Duas mensagens em trânsito no corte $B$. A raiz de $m_1$ já havia sido aceita. Para executar $m_2$, o contrato precisa aceitar uma nova raiz com o quórum Falcon. Apenas o envio ocorre na origem. O eixo representa a ordem dos eventos.}
+\label{fig:corte}
+\end{figure*}
+\Needspace{13\baselineskip}\section{Estado das mensagens no corte}
+Chamamos de corte o primeiro bloco $B$ em que o contrato de destino recusa novas autorizações ECDSA. Uma assinatura apresentada a partir de $B$ é insuficiente, mesmo que o signatário alegue tê-la produzido antes. A assinatura, por si só, não comprova a data em que foi gerada.
+
+
+
+A Figura~\ref{fig:corte} retoma o exemplo dos depósitos. A raiz de $m_1$ consta de um bloco canônico anterior a $B$. Uma vez atingida a finalidade exigida pela ponte, o contrato pode executar $m_1$ se a prova reconstruir a raiz registrada. Para $m_2$, ainda falta registrar o compromisso que permitirá conferir a prova.
+
+Seja $M$ o conjunto das mensagens admitidas antes de $B$. No corte, $C_B$ reúne as mensagens cobertas por uma raiz aceita e elegível, e $E_B$ reúne as já executadas com sucesso. Como $E_B\subseteq C_B\subseteq M$, as mensagens pendentes se distribuem entre duas filas disjuntas,
+\[
+ Q_{\mathrm{aut}}=M\setminus C_B, \qquad
+ Q_{\mathrm{exec}}=C_B\setminus E_B .
+\]
+Em $Q_{\mathrm{aut}}$ ficam as mensagens sem autorização, como $m_2$. Em $Q_{\mathrm{exec}}$ ficam as que aguardam apenas execução, como $m_1$. Variamos a composição dessas filas mantendo constante o total de pendências.
+
+\paragraph{Confiança nas raízes anteriores.}
+O corte é preventivo. Pressupomos que as raízes aceitas continuam confiáveis e que o comitê pode consultar os registros da origem. A situação muda se o corte decorrer do comprometimento de chaves. Quem já controlasse duas das três chaves do protótipo poderia ter registrado uma raiz fraudulenta antes de $B$. O histórico do destino provaria a aceitação da raiz, mas seria preciso verificar na origem quais depósitos ocorreram.
+
+\section{Migração de pontes e verificação pós-quântica}
+\label{sec:fundamentacao}
+\inicio{Mensagens em trânsito}
+A migração da ponte de tokens da Sky de Wormhole para LayerZero exigia, segundo o procedimento auditado, confirmar que não havia fundos em trânsito~\cite{sky}. O protocolo IBC também condiciona a reabertura de um canal à resolução dos pacotes admitidos sob os parâmetros antigos~\cite{ibc}. Na transição pós-quântica, coordenar esse esvaziamento pode ser difícil quando as redes atualizam seus verificadores em datas diferentes~\cite{revisao}.
+
+Uma alternativa é conceder um prazo para concluir as operações antigas. No LayerZero, por exemplo, a biblioteca de recepção anterior pode continuar verificando mensagens durante um período de carência~\cite{layerzero}. Essa saída pressupõe que ainda se aceitem autorizações antigas durante a transição.
+
+O precedente mais próximo do nosso recorte é a rotação de guardiões no Wormhole. Se um quórum do novo conjunto conseguir consultar a transação original em nós de arquivo, poderá atestar uma mensagem anterior à rotação~\cite{wormhole}. Estudamos o custo dessa segunda autorização no destino quando o novo quórum usa Falcon-512.
+
+\inicio{Por que o custo de verificar Falcon-512 varia}
+A assinatura Falcon-512 ocupa 666~bytes na codificação com preenchimento fixo. Uma assinatura ML-DSA-44 ocupa 2.420~bytes. Os esquemas correspondem às categorias de segurança 1 e 2 do NIST, respectivamente~\cite{falcon,fips204}. Em uma rede que cobra pelos dados de cada transação, o menor tamanho da assinatura justifica investigar o Falcon.
+
+\Needspace{4\baselineskip}O tamanho da chamada depende da interface. O verificador principal, \texttt{ZKNOX\_falcon}~\cite{ethfalcon}, recebe 40~bytes de sal e 32 palavras de 32~bytes com os coeficientes. São 1.064~bytes por assinatura antes de codificar os argumentos. A chamada inclui ainda as duas chaves públicas. No ensaio com o verificador ML-DSA da Fireblocks~\cite{fireblocks}, as chaves já estavam cadastradas.
+
+\paragraph{Amostragem por rejeição.}
+Para conferir uma assinatura Falcon, o verificador reconstrói um polinômio chamado desafio. A entrada de SHAKE256 é o sal da assinatura seguido da mensagem assinada, aqui um resumo de 32~bytes que vincula a raiz à operação de recuperação. O sal varia entre assinaturas de uma mesma mensagem e altera a sequência de candidatos aos 512 coeficientes do desafio~\cite{falcon,ethfalcon}.
+
+Cada candidato $u$ tem 16~bits. Para $q=12\,289$, o verificador aceita $u<5q=61\,445$ e guarda $u\bmod q$. Os valores aceitos dão exatamente cinco representantes a cada resíduo. Os demais são descartados. A leitura termina quando o verificador obtém o 512º coeficiente. Em seguida, ele usa o desafio e a chave pública para reconstruir o polinômio omitido da assinatura e confere a norma do par~\cite{falcon}.
+
+Cada bloco de saída de SHAKE256 fornece 136~bytes, ou 68 candidatos. Oito blocos fornecem 544. Há, portanto, margem para descartar até 32 candidatos. Na 33ª rejeição, torna-se inevitável ler pelo menos mais um bloco~\cite{ethfalcon}.
+
+Sob a hipótese de palavras uniformes e independentes, cada candidato tem probabilidade $p=61\,445/65\,536$ de ser aceito. A probabilidade de precisar do nono bloco é $\Pr[\mathrm{Bin}(544,p)<512]\simeq59{,}25\%$.\footnote{A probabilidade de chegar ao décimo bloco, $\Pr[\mathrm{Bin}(612,p)<512]$, é de aproximadamente $7{,}77\times10^{-19}$ por assinatura.}
+
+Seja $H$ a soma dos blocos lidos nas duas verificações. Para fluxos independentes, $\Pr(H=16)\simeq16{,}6\%$ e $\Pr(H\leq17)\simeq64{,}9\%$. A mediana teórica de $H$ é 17, qualquer que seja o tamanho do lote. Uma vez conhecidos os sais, o operador pode calcular $H$ localmente antes de submeter a transação.
+
+\inicio{Custo dos verificadores na EVM}
+A ZKNOX informa 3.770.636 unidades de \gas{} por verificação no \texttt{ZKNOX\_falcon}, implementação com SHAKE256 que os mantenedores classificam como não auditada~\cite{ethfalcon}. Para a variante \texttt{falcon8}, o histórico da revisão \texttt{e531f679} registra a redução de 447.047 para 405.629 unidades na chamada de verificação~\cite{falcon8}. A Fireblocks reporta 1.226.311 unidades na verificação ML-DSA-44 e cerca de 4,11 milhões na publicação de uma chave pré-processada~\cite{fireblocks}. Esses valores vêm dos testes dos mantenedores. Na seção~\ref{sec:sens}, medimos a chamada completa da ponte.
+
+Os rascunhos de operações nativas propõem outra estrutura de custo. A EIP-8052 atribui 1.000 unidades à geração do desafio e 2.000 ao núcleo da verificação Falcon, totalizando 6.000 unidades para os dois signatários~\cite{eip8052}. A revisão consultada da EIP-8051 propõe 17.000 unidades para ML-DSA-65 e 27.000 para ML-DSA-87. O ML-DSA-44 medido no ensaio fica fora dessa revisão~\cite{eip8051}.
+
+\inicio{Trabalhos relacionados}
+\label{sec:relacionados}
+Wang et al.~\cite{ibatch} medem a economia de agrupar chamadas na Ethereum e a espera necessária para formar os lotes. Sie~\cite{sie} compara, para dados de sensores, o custo de assinar cada registro com o de assinar uma raiz por lote. Na ponte, uma parte das mensagens pendentes já pode ser entregue com a autorização anterior. Incluir essas mensagens no divisor subestimaria o custo por entrega recuperada.
+
+No modo A do Scribe, Gu et al.~\cite{scribe} medem cerca de 1,50 milhão de unidades de \gas{} para verificar uma assinatura Falcon e atualizar uma raiz. A implementação usa Keccak-256 no lugar de SHAKE256. Kysil et al.~\cite{poqeth} estudam quatro esquemas pós-quânticos na EVM e, para W-OTS+, relacionam o custo ao número de bits iguais a um no resumo assinado. No caso que investigamos, o resumo permanece fixo. A variação pode surgir do sal escolhido para cada assinatura.
+
+A proposta ERC-8443~\cite{erc8443} descreve um comitê que assina lotes com LMS e prevê uma transição com LMS e ECDSA. Nosso recorte começa quando o contrato já deixou de aceitar novas autorizações clássicas.
+
+\section{Modelo de custo e método experimental}
+\inicio{Custo por mensagem recuperada}
+No ensaio original, fixamos oito pendências no corte, das quais $k=|Q_{\mathrm{aut}}|$ precisam de autorização. A política de \emph{preservação} ($P$) entrega as $8-k$ mensagens cobertas pelas raízes antigas. A política de \emph{recuperação} ($R$) faz as mesmas entregas e, para $k>0$, registra uma nova raiz e entrega as $k$ mensagens restantes. Cada entrega ocupa uma transação.
+
+Em cada política $j$, somamos os valores de \texttt{gasUsed} dos recibos após o corte ($G_j$) e contamos as entregas ($D_j$).
+
+\Needspace{9\baselineskip}Na réplica $i$, dividimos a diferença de consumo pelo número de mensagens recuperadas,
+\begin{equation}
+\begin{aligned}
+ c_i(k)&=\frac{G_{R,i}(k)-G_P(k)}{D_{R,i}(k)-D_P(k)}\\
+       &=\frac{F_i(k)}{k}+\frac{1}{k}\sum_{m=1}^{k}d_m(k),\quad k>0 .
+\end{aligned}\label{eq:custo}
+\end{equation}
+A segunda igualdade exige que $R$ recupere todas as $k$ mensagens e que as entregas comuns custem o mesmo nas duas execuções. Conferimos ambas as condições nos recibos. $F_i(k)$ inclui os dados da chamada, a verificação do quórum e o registro da raiz. $d_m(k)$ é o custo de provar a inclusão da mensagem $m$ e consumir seu identificador. Para $k=0$, as políticas entregam as mesmas mensagens e o quociente fica indefinido.
+
+As árvores de recuperação do ensaio são binárias perfeitas. Cada prova contém $\ell=\log_2 k$ hashes irmãos. Modelamos o custo médio da entrega por uma reta com intercepto $d_0$, correspondente à prova vazia, e acréscimo $b$ por hash. Antes das assinaturas, estimamos a publicação por um único valor $\widehat F$. Depois, usamos a estimativa $\widehat F_H$ da faixa correspondente aos sais recebidos. As duas previsões são
+\begin{equation}
+\begin{aligned}
+ \widehat c_0(k)&=\frac{\widehat F}{k}+\widehat d_0+\widehat b\,\ell,\\
+ \widehat c_H(k)&=\frac{\widehat F_H}{k}+\widehat d_0+\widehat b\,\ell .
+\end{aligned}\label{eq:prever}
+\end{equation}
+Como o termo da entrega é idêntico, a diferença entre as previsões vale $(\widehat F_H-\widehat F)/k$. O lote unitário é o caso mais sensível a um erro no custo da publicação.
+
+\inicio{Ensaios e validação por raiz}
+No piloto, salvamos o estado do contrato no corte e executamos as duas políticas a partir desse estado para $k=0,1,4,8$. No ensaio principal, outra dupla de signatários produziu 30 pares de assinaturas para cada uma das três raízes com $k>0$. Mantivemos as chaves da dupla fixas. Os 180 sais eram distintos.
+
+Antes de cada réplica, restauramos o estado posterior às entregas já autorizadas. Publicamos a nova raiz, executamos as $k$ entregas e conferimos os oito identificadores. Cada observação reúne um par de assinaturas, a publicação e as entregas recuperadas.
+
+Em cada uma das três rodadas de validação, reservamos uma raiz e suas 30 publicações para teste. Com as outras 60, estimamos $\widehat F$ pela mediana global e $\widehat F_H$ pela mediana de cada faixa. Ajustamos a reta de custo da entrega às duas médias disponíveis, uma por profundidade de treino. Assim, a previsão para quatro mensagens interpola as profundidades zero e três. As outras duas previsões extrapolam o intervalo de treino.
+
+Repetimos o ajuste para cada implementação Falcon e cenário tarifário. Cada uma das 90 previsões de teste tem o mesmo peso. Expressamos o erro absoluto médio (EAM) em \gas{} por mensagem. O erro percentual absoluto médio (EPAM) corresponde à média de $100|\widehat c-c|/c$. Para estimar a incerteza da mediana de $c(k)$, aplicamos o método \emph{bootstrap} percentil. Por raiz, sorteamos com reposição 20.000 amostras de 30 pares e tomamos os percentis 2,5 e 97,5 das medianas~\cite{bootstrap}.
+
+\inicio{Teste com novas raízes e simulação local}\label{sec:novo}
+Para testar o modelo fora das três raízes originais, fixamos as medianas de publicação a partir dos 90 pares e ajustamos a reta por mínimos quadrados às três médias de entrega, uma por profundidade. Obtivemos $\widehat d_0=49\,155{,}21$ e $\widehat b=1\,247{,}57$. Mantivemos esses parâmetros durante todo o teste.
+
+Geramos cinco conjuntos disjuntos de identificadores por tamanho de lote. Duas novas duplas, sem membros em comum, assinaram cada uma das 15 raízes dez vezes. As 300 observações compartilham raízes e chaves. Para medir apenas o custo incremental da equação~\eqref{eq:custo}, executamos a publicação e as $k$ entregas adicionais a partir de um estado pós-corte sem registros anteriores. Restauramos esse estado antes de cada réplica.
+
+Usamos o mesmo contrato e o \texttt{ZKNOX\_falcon} em Anvil 1.7.1, sob Cancun. Depois de obter as assinaturas do comitê, enviamos os dados da publicação a \texttt{eth\_estimateGas}. O cliente busca por bisseção um limite suficiente para a chamada~\cite{estimativa,anvil}. Publicamos a raiz com o limite retornado e coletamos os recibos. Para avaliar o efeito de usar esse limite como aproximação do consumo, substituímos somente $\widehat F$ na equação~\eqref{eq:prever}, mantendo a mesma previsão das entregas.
+
+Em outra instância local, repetimos o estado inicial e simulamos a publicação seguida das entregas com \texttt{eth\_simulateV1}~\cite{simular}. Agrupamos as chamadas em um bloco simulado, sem validar as transações externas. Comparamos o \texttt{gasUsed} de cada chamada ao recibo correspondente. Testamos por \texttt{eth\_call} três limites para a publicação. Primeiro usamos $\lceil\widehat F_H\rceil$. Como controles, repetimos a chamada no estado anterior à publicação com o consumo exato do recibo e com uma unidade a menos que a indicação do nó.
+
+\inicio{Contrato e ambiente de execução}
+Cada membro do quórum assina um resumo que vincula a rota, a política e a raiz. Antes do corte, o contrato recupera os endereços dos signatários a partir das assinaturas ECDSA. No verificador Falcon principal, confere o hash de cada chave pública e verifica as assinaturas separadamente.
+
+Usamos identificadores sintéticos de 32~bytes. Folhas e nós internos recebem prefixos distintos antes de aplicar SHA-256. Os pares de hashes seguem ordem lexicográfica. Se a raiz consta do registro, a prova é válida e o identificador ainda está disponível, o contrato marca a mensagem como executada e emite um evento.
+
+Executamos o contrato de destino com Py-EVM 0.12.1b1, eth-tester 0.13.0b1 e Web3.py 7.13.0, sob as regras de Cancun, em Debian 13 x86-64, Python 3.12.16 e CPU virtual AMD EPYC 9V74. O contrato de destino e o verificador principal usaram Solidity 0.8.25 (\texttt{b61c2a91}), otimizador em 10.000 execuções e \texttt{viaIR} desativado. O limite por bloco foi de 30 milhões de unidades de \gas{}. No ensaio principal, quando havia raízes ECDSA, o contrato as aceitou no bloco 3. O bloco 5 foi o primeiro a recusar novas autorizações clássicas.
+
+As assinaturas Falcon foram produzidas via PQClean (\texttt{pqcrypto} 0.3.4) e também verificadas fora da EVM. Um controle clássico publicou, antes do corte, as mesmas três raízes com duas assinaturas ECDSA e executou as mesmas provas após o corte. Usamos esse controle para isolar quanto custava registrar a mesma raiz com a política anterior.
+
+\Needspace{5\baselineskip}\paragraph{Escala da fila.}
+Oito mensagens formam um cenário de estresse com provas de zero, dois e três níveis. Como referência, examinamos a rota CCIP v1.5.0 da Avalanche C-Chain para a Ethereum~\cite{chainlink}. Pareamos os envios de 14 a 20 de novembro de 2025 (UTC) com a primeira execução bem-sucedida por identificador e número de sequência, usando eventos do Routescan com um dia de margem em cada extremidade.
+
+Entre os 101 envios da semana, houve no máximo duas pendências simultâneas. Essa contagem abrange ambas as filas em operação normal e não estima $|Q_{\mathrm{aut}}|$ durante uma migração.
+
+\inicio{Preço dos dados da transação}
+Mantivemos o bytecode de cada contrato e as regras de execução de Cancun para separar o custo do verificador do efeito de mudar a tarifa dos dados. Em Cancun, cada byte zero acrescenta 4 unidades ao custo intrínseco e cada byte não zero, 16~\cite{eip2028,eip7623}. Desde Pectra, o piso da EIP-7623 também pode determinar o valor pago~\cite{pectra}. Para uma chamada com $z$ bytes zero e $u$ não zero, aplicamos ao consumo $g$ de cada recibo a regra
+\[
+  g_{7623}=\max\{g,\,21\,000+10(z+4u)\}.
+\]
+O cálculo é feito por transação, antes de somar a publicação e as entregas. Em uma segunda projeção, substituímos apenas o piso pelo da revisão \texttt{5ef38012} da EIP-7976~\cite{eip7976}. Nesse caso,
+\[
+  g_{7976}=\max\{g,\,21\,000+64(z+u)\}.
+\]
+O piso só afeta o custo se superar o consumo registrado.
+
+\begin{figure*}[!t]
+\centering
+\begingroup\setlength{\unitlength}{1.07mm}\small
+\begin{picture}(147,58)
+\put(23.07,8){\color{black!20}\line(0,1){43}}
+\put(23.07,4){\makebox(0,2){\scriptsize 7,0}}
+\put(43.42,8){\color{black!20}\line(0,1){43}}
+\put(43.42,4){\makebox(0,2){\scriptsize 7,1}}
+\put(63.77,8){\color{black!20}\line(0,1){43}}
+\put(63.77,4){\makebox(0,2){\scriptsize 7,2}}
+\put(84.12,8){\color{black!20}\line(0,1){43}}
+\put(84.12,4){\makebox(0,2){\scriptsize 7,3}}
+\put(104.47,8){\color{black!20}\line(0,1){43}}
+\put(104.47,4){\makebox(0,2){\scriptsize 7,4}}
+\put(124.82,8){\color{black!20}\line(0,1){43}}
+\put(124.82,4){\makebox(0,2){\scriptsize 7,5}}
+\put(77,0){\makebox(0,2){\footnotesize Publicação de uma raiz (milhões de unidades de \textit{gas})}}
+\put(28.75,54){\makebox(0,3){\footnotesize $H=16$}}
+\put(76.40,54){\makebox(0,3){\footnotesize $H=17$}}
+\put(124.06,54){\makebox(0,3){\footnotesize $H=18$}}
+\put(15,43){\makebox(0,0)[r]{$k=1$}}
+\put(19,43){\color{black!15}\line(1,0){116}}
+\put(28.119,43.00){\color{azul}\circle*{0.73}}
+\put(28.365,43.78){\color{azul}\circle*{0.73}}
+\put(28.519,42.22){\color{azul}\circle*{0.73}}
+\put(28.781,44.56){\color{azul}\circle*{0.73}}
+\put(28.833,41.44){\color{azul}\circle*{0.73}}
+\put(28.953,43.00){\color{azul}\circle*{0.73}}
+\put(29.049,45.34){\color{azul}\circle*{0.73}}
+\put(76.076,43.00){\color{azul}\circle*{0.73}}
+\put(76.126,43.78){\color{azul}\circle*{0.73}}
+\put(76.205,42.22){\color{azul}\circle*{0.73}}
+\put(76.216,44.56){\color{azul}\circle*{0.73}}
+\put(76.236,41.44){\color{azul}\circle*{0.73}}
+\put(76.262,45.34){\color{azul}\circle*{0.73}}
+\put(76.370,40.66){\color{azul}\circle*{0.73}}
+\put(76.391,46.12){\color{azul}\circle*{0.73}}
+\put(76.393,39.88){\color{azul}\circle*{0.73}}
+\put(76.397,46.90){\color{azul}\circle*{0.73}}
+\put(76.553,39.10){\color{azul}\circle*{0.73}}
+\put(76.612,47.68){\color{azul}\circle*{0.73}}
+\put(76.660,38.32){\color{azul}\circle*{0.73}}
+\put(123.626,43.00){\color{azul}\circle*{0.73}}
+\put(123.665,43.78){\color{azul}\circle*{0.73}}
+\put(123.679,42.22){\color{azul}\circle*{0.73}}
+\put(123.768,44.56){\color{azul}\circle*{0.73}}
+\put(123.783,41.44){\color{azul}\circle*{0.73}}
+\put(123.926,45.34){\color{azul}\circle*{0.73}}
+\put(124.066,40.66){\color{azul}\circle*{0.73}}
+\put(124.069,46.12){\color{azul}\circle*{0.73}}
+\put(124.076,39.88){\color{azul}\circle*{0.73}}
+\put(124.340,46.90){\color{azul}\circle*{0.73}}
+\put(15,28){\makebox(0,0)[r]{$k=4$}}
+\put(19,28){\color{black!15}\line(1,0){116}}
+\put(28.340,28.00){\color{azul}\circle*{0.73}}
+\put(28.417,28.78){\color{azul}\circle*{0.73}}
+\put(28.476,27.22){\color{azul}\circle*{0.73}}
+\put(28.577,29.56){\color{azul}\circle*{0.73}}
+\put(29.015,26.44){\color{azul}\circle*{0.73}}
+\put(75.972,28.00){\color{azul}\circle*{0.73}}
+\put(76.261,28.78){\color{azul}\circle*{0.73}}
+\put(76.319,27.22){\color{azul}\circle*{0.73}}
+\put(76.346,29.56){\color{azul}\circle*{0.73}}
+\put(76.354,26.44){\color{azul}\circle*{0.73}}
+\put(76.370,30.34){\color{azul}\circle*{0.73}}
+\put(76.455,25.66){\color{azul}\circle*{0.73}}
+\put(76.544,31.12){\color{azul}\circle*{0.73}}
+\put(76.554,24.88){\color{azul}\circle*{0.73}}
+\put(76.586,31.90){\color{azul}\circle*{0.73}}
+\put(76.617,24.10){\color{azul}\circle*{0.73}}
+\put(76.632,32.68){\color{azul}\circle*{0.73}}
+\put(76.678,23.32){\color{azul}\circle*{0.73}}
+\put(76.679,33.46){\color{azul}\circle*{0.73}}
+\put(76.692,22.54){\color{azul}\circle*{0.73}}
+\put(76.724,34.24){\color{azul}\circle*{0.73}}
+\put(76.790,28.00){\color{azul}\circle*{0.73}}
+\put(77.005,21.76){\color{azul}\circle*{0.73}}
+\put(123.810,28.00){\color{azul}\circle*{0.73}}
+\put(123.874,28.78){\color{azul}\circle*{0.73}}
+\put(123.903,27.22){\color{azul}\circle*{0.73}}
+\put(124.060,29.56){\color{azul}\circle*{0.73}}
+\put(124.251,26.44){\color{azul}\circle*{0.73}}
+\put(124.341,30.34){\color{azul}\circle*{0.73}}
+\put(124.579,28.00){\color{azul}\circle*{0.73}}
+\put(15,13){\makebox(0,0)[r]{$k=8$}}
+\put(19,13){\color{black!15}\line(1,0){116}}
+\put(28.506,13.00){\color{azul}\circle*{0.73}}
+\put(28.673,13.78){\color{azul}\circle*{0.73}}
+\put(28.733,12.22){\color{azul}\circle*{0.73}}
+\put(28.758,14.56){\color{azul}\circle*{0.73}}
+\put(28.776,11.44){\color{azul}\circle*{0.73}}
+\put(28.801,15.34){\color{azul}\circle*{0.73}}
+\put(28.844,10.66){\color{azul}\circle*{0.73}}
+\put(28.865,16.12){\color{azul}\circle*{0.73}}
+\put(76.032,13.00){\color{azul}\circle*{0.73}}
+\put(76.262,13.78){\color{azul}\circle*{0.73}}
+\put(76.296,12.22){\color{azul}\circle*{0.73}}
+\put(76.317,14.56){\color{azul}\circle*{0.73}}
+\put(76.346,11.44){\color{azul}\circle*{0.73}}
+\put(76.364,15.34){\color{azul}\circle*{0.73}}
+\put(76.446,10.66){\color{azul}\circle*{0.73}}
+\put(76.566,16.12){\color{azul}\circle*{0.73}}
+\put(76.566,9.88){\color{azul}\circle*{0.73}}
+\put(76.782,16.90){\color{azul}\circle*{0.73}}
+\put(76.813,13.00){\color{azul}\circle*{0.73}}
+\put(77.140,13.78){\color{azul}\circle*{0.73}}
+\put(123.734,13.00){\color{azul}\circle*{0.73}}
+\put(123.763,13.78){\color{azul}\circle*{0.73}}
+\put(124.038,12.22){\color{azul}\circle*{0.73}}
+\put(124.062,14.56){\color{azul}\circle*{0.73}}
+\put(124.138,11.44){\color{azul}\circle*{0.73}}
+\put(124.193,15.34){\color{azul}\circle*{0.73}}
+\put(124.228,10.66){\color{azul}\circle*{0.73}}
+\put(124.302,16.12){\color{azul}\circle*{0.73}}
+\put(124.447,9.88){\color{azul}\circle*{0.73}}
+\put(124.710,13.00){\color{azul}\circle*{0.73}}
+\end{picture}
+\endgroup
+
+\caption{Custo de registrar a raiz com \texttt{ZKNOX\_falcon}. Cada ponto representa uma das 90 publicações. A posição horizontal indica o custo. O deslocamento vertical dentro de cada lote separa pontos próximos. $H$ soma os blocos de saída SHAKE256 das duas verificações.}
+\label{fig:dispersao}
+\end{figure*}
+\section{Resultados}
+\inicio{A diferença de custo no piloto}
+Registrar a raiz de uma mensagem consumiu 7.496.584 unidades de \gas{}, contra 7.027.841 para a raiz de quatro mensagens (Tabela~\ref{tab:piloto}). Ambas as chamadas transmitiram 4.804~bytes. A proporção de bytes zero favorecia justamente a raiz unitária, cujo custo intrínseco era 228 unidades menor.
+
+\begin{table}[!htb]\centering\tabfonte
+\caption{Piloto com \texttt{ZKNOX\_falcon}. As colunas A e B indicam quantos blocos de saída SHAKE256 cada verificação exigiu.}
+\label{tab:piloto}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rccr@{}}\toprule
+ & \multicolumn{2}{c}{Blocos SHAKE256} & Publicação \\
+\cmidrule(lr){2-3}
+$k$ & Signatário A & Signatário B & (\gas{})\\\midrule
+1 & 9 & 9 & 7.496.584 \\
+4 & 8 & 8 & 7.027.841 \\
+8 & 8 & 8 & 7.029.059 \\\bottomrule
+\end{tabular*}
+\end{table}
+
+Em chamadas isoladas, as duas verificações do lote unitário consumiram, juntas, 468.971 unidades a mais que as do lote de quatro. Descontadas as 228 unidades do custo intrínseco, restavam exatamente as 468.743 observadas na publicação.
+
+Na raiz unitária, o verificador precisou de 548 candidatos para obter os 512 coeficientes da primeira assinatura e de 554 para a segunda. Em ambos os casos, esgotaram-se os 544 candidatos dos oito primeiros blocos. Nenhuma das quatro assinaturas dos outros lotes exigiu um nono bloco. Com um único par por raiz, ainda era impossível distinguir o efeito dos sais de uma particularidade do lote unitário.
+
+\inicio{Trinta pares de assinaturas por raiz}
+No controle com $k=0$, as duas políticas concluíram as oito entregas sem registrar nova raiz, ao custo de 423.180 unidades de \gas{}. Para $k=1,4,8$, a preservação concluiu sete, quatro e zero entregas, respectivamente. Com a recuperação, o contrato executou as oito mensagens em todas as réplicas.
+
+As entregas comuns às duas políticas custaram o mesmo. Foi possível, portanto, calcular o custo incremental somando apenas a publicação da nova raiz e as entregas adicionais, como prevê a equação~\eqref{eq:custo}.
+
+\begin{table}[!htb]\centering\tabfonte
+\caption{Custo em \gas{} com \texttt{ZKNOX\_falcon}. As colunas $F$ e $c(k)$ mostram as medianas da publicação e do custo por mensagem. $\sum d_m$ soma as entregas adicionais. O intervalo de confiança (IC) refere-se à mediana de $c(k)$.}
+\label{tab:principal}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+$k$ & $F$ & $\sum d_m$ & $c(k)$ & IC de 95\% \\\midrule
+1 & 7.262.013 & 49.155 & 7.311.168 & 7.310.275--7.427.875 \\
+4 & 7.263.044 & 206.604 & 1.867.412 & 1.867.117--1.867.543 \\
+8 & 7.262.572 & 423.180 & 960.719 & 960.580--975.418 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+A mediana de publicação ficou próxima de 7,26 milhões de unidades nos três lotes (Tabela~\ref{tab:principal}). A redução de 86,86\% no custo por mensagem entre $k=1$ e $k=8$ é compatível com a divisão dessa despesa por oito. No controle ECDSA, registrar as mesmas raízes com duas assinaturas custou entre 61.011 e 61.023 unidades. As 13 entregas desse controle custaram o mesmo que as correspondentes sob Falcon.
+
+
+
+A Figura~\ref{fig:dispersao} mostra o que a mediana de cada lote encobre. A publicação mais barata das 90 foi a de um lote unitário, com 7.024.807 unidades de \gas{}. 
+
+\Needspace{6\baselineskip}\paragraph{Custo por faixa.} No lote unitário, sete pares exigiram 16 blocos cada, treze exigiram 17 e dez exigiram 18. Os lotes de quatro e oito mensagens também ocuparam as três faixas.
+
+\begin{table}[!htb]\centering\tabfonte
+\caption{Pares de assinaturas por tamanho de lote e faixa de $H$. Os totais esperados seguem o modelo binomial. Mínimo e máximo referem-se à publicação inteira, em \gas{}.}
+\label{tab:faixa}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}crrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Pares por $k$}&\multicolumn{2}{c}{Total}&\multicolumn{2}{c}{Publicação}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+$H$ & 1 & 4 & 8 & Obs. & Esp. & Mínimo & Máximo\\\midrule
+16 & 7 & 5 & 8 & 20 & 14,9 & 7.024.807 & 7.029.378\\
+17 & 13 & 18 & 12 & 43 & 43,5 & 7.259.949 & 7.265.689\\
+18 & 10 & 7 & 10 & 27 & 31,6 & 7.494.112 & 7.499.435\\\bottomrule
+\end{tabular*}
+\end{table}
+
+Nas 90 publicações, observamos 20 pares com $H=16$, ante 14,9 esperados pelo modelo binomial (Tabela~\ref{tab:faixa}). A faixa intermediária reuniu 43 pares e incluiu a mediana de cada raiz. Dentro dessa faixa, o custo de publicação variou 5.740 unidades. A distância entre as medianas de faixas vizinhas foi de cerca de 234 mil.
+
+Para $k=1$ e $k=8$, o limite superior do IC da Tabela~\ref{tab:principal} cai entre duas faixas. Em uma reamostragem de 30 pares, a mediana é a média entre o 15º e o 16º valores. Quando eles pertencem a faixas diferentes, a mediana pode cair no intervalo que as separa. O IC expressa a incerteza sobre a mediana, enquanto os extremos da Tabela~\ref{tab:faixa} descrevem transações observadas.
+
+\inicio{Erro de previsão antes e depois da assinatura}
+O custo das provas pôde ser estimado com pouca variação. Nos três ajustes, cada hash irmão acrescentou entre 1.246,5 e 1.248 unidades de \gas{}. O maior desvio entre a média prevista e a observada para uma entrega foi de três unidades.
+
+A publicação concentrou quase todo o erro. No lote unitário, o erro absoluto médio por mensagem caiu de 132.972 para 1.257 unidades quando usamos a contagem $H$. Considerados os três lotes, o erro percentual absoluto médio passou de 1,634\% para 0,016\% no verificador principal (Tabela~\ref{tab:erros}).
+
+\begin{table}[!htb]\centering\tabfonte
+\caption{Erro nas 90 previsões por cenário. O EAM está em \gas{} por mensagem. As duas últimas linhas projetam a tarifa da EIP-8052 sob dois pisos de dados.}
+\label{tab:erros}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+ & \multicolumn{2}{c}{EAM} & \multicolumn{2}{c}{EPAM (\%)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Verificador & Antes & Com $H$ & Antes & Com $H$\\\midrule
+\texttt{ZKNOX\_falcon} & 58.081 & 568 & 1,634 & 0,016\\
+\texttt{falcon8} & 7.716 & 307 & 1,511 & 0,063\\\midrule
+8052 + piso 7623 & 32,54 & 32,69 & 0,0217 & 0,0225\\
+8052 + piso 7976 & 1,83 & 1,83 & 0,0012 & 0,0012\\\bottomrule
+\end{tabular*}
+\end{table}
+
+No \texttt{falcon8}, conhecer $H$ reduziu o EAM de 7.716 para 307 unidades. Com a tarifa fixa da EIP-8052 e o piso da EIP-7623, a mesma informação elevou o erro de 32,54 para 32,69 unidades. O trabalho de gerar o desafio ainda varia, mas a tarifa simulada cobra o mesmo valor por chamada.
+
+\inicio{Sensibilidade ao verificador}\label{sec:sens}
+Ao repetir os mesmos 90 pares no \texttt{falcon8}, obtivemos medianas de publicação de 842, 873 e 904 mil unidades de \gas{} para $H=16,17,18$. O intervalo entre faixas vizinhas caiu de cerca de 234 mil para 31 mil unidades. Usamos a revisão \texttt{e531f679} com o auxiliar de Keccak~\cite{falcon8}, Solidity 0.8.30, \texttt{viaIR} e um milhão de execuções do otimizador.
+
+\begin{table}[!htb]\centering\tabfonte
+\caption{Mediana do custo por mensagem recuperada, em \gas{}, arredondada à unidade. Cada célula reúne 30 pares. As projeções diferem apenas no piso de dados.}
+\label{tab:sens}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Verificador & $k=1$ & $k=4$ & $k=8$ \\\midrule
+\multicolumn{4}{@{}l}{\textit{Medições em Cancun}}\\
+\texttt{ZKNOX\_falcon} & 7.311.168 & 1.867.412 & 960.719 \\
+\texttt{falcon8} & 922.091 & 270.026 & 162.043 \\
+ML-DSA-44 & 2.629.660 & 696.820 & 375.408 \\\midrule
+\multicolumn{4}{@{}l}{\textit{Projeções com a tarifa proposta na EIP-8052}}\\
+Piso da EIP-7623 & 200.522 & 89.607 & 71.993 \\
+Piso da EIP-7976 & 299.834 & 114.450 & 84.415 \\\bottomrule
+\end{tabular*}
+\end{table}
+
+Para ML-DSA-44, geramos 30 pares novos por raiz e usamos o verificador da Fireblocks na revisão \texttt{cca262b5}~\cite{fireblocks}, com Solidity 0.8.30, \texttt{viaIR} e 10.000 execuções do otimizador. A chamada de 5.188~bytes custou cerca de 2,58 milhões de unidades por publicação. A Tabela~\ref{tab:sens} exclui a implantação dos contratos e o cadastro das três chaves pré-processadas. Só esse cadastro consumiu 13.303.575 unidades antes do corte.
+
+\paragraph{Tarifa nativa simulada.}
+Adaptamos a EVM local para cobrar 6.000 unidades pelas quatro chamadas previstas na EIP-8052. Com a conferência do quórum, o registro da raiz e os 3.588~bytes da chamada, o custo de publicação ficou em torno de 118 mil unidades. O piso da EIP-7623 o elevou para cerca de 151 mil.
+
+Ao substituir apenas o piso pelo da EIP-7976, o custo das 90 publicações passou a ser o mesmo, $21\,000+64\times3\,588=250\,632$ unidades. As entregas mantiveram seus custos. No lote unitário, das 299.834 unidades necessárias para recuperar a mensagem, 83,6\% corresponderam à publicação. Desse total, 229.632 unidades decorreram dos bytes transmitidos. Com quatro e oito mensagens, a participação da publicação caiu para 54,7\% e 37,1\%, respectivamente. Nenhum dos dois pisos alterou os custos dos três verificadores em Solidity.
+
+\inicio{Consumo e limite de execução}\label{sec:rpc}
+Nas 15 raízes novas, o erro percentual absoluto médio com $H$ variou de 0,010\% a 0,017\% por raiz. Para as duplas A e B, foi de 0,0142\% e 0,0135\%, respectivamente. A Tabela~\ref{tab:rpc} separa os resultados por tamanho. Fixada a profundidade, o custo médio de entrega variou entre raízes em até nove unidades. Entre as profundidades dois e três, a mediana passou de 51.672 para 52.915,5 unidades.
+
+\begin{table}[!htb]\centering\tabfonte
+\caption{Erro percentual absoluto médio por mensagem nas novas raízes. Cada tamanho reúne 100 publicações. A coluna Limite usa o retorno de \texttt{eth\_estimateGas} como aproximação do consumo da publicação. A simulação cobre também as entregas.}
+\label{tab:rpc}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+$k$ & Antes & Com $H$ & Limite & Simulação \\\midrule
+1 & 1,569 & 0,013 & 0,478 & 0,000 \\
+4 & 1,916 & 0,015 & 0,468 & 0,000 \\
+8 & 1,707 & 0,013 & 0,450 & 0,000 \\\midrule
+Total & 1,731 & 0,014 & 0,465 & 0,000 \\\bottomrule
+\end{tabular*}
+\end{table}
+
+A simulação reproduziu exatamente o consumo das 300 publicações e das 1.300 entregas. Todas as publicações executaram com o limite sugerido pelo nó. Esse limite excedeu o consumo em 32.840 a 36.657 unidades. Quando usamos como limite a previsão local da publicação, as 300 chamadas reverteram. Em 165 delas, a previsão já igualava ou superava o consumo observado. Os dois controles também reverteram nas 300 réplicas.
+
+Observamos duas margens distintas dentro de uma mesma faixa. Dos 132 pares com $H=17$, em 65 o verificador leu oito blocos na primeira assinatura e nove na segunda. O limite excedeu o consumo em 36.572 a 36.657 unidades. Nos 67 pares com a ordem inversa, o excesso caiu para 32.840 a 32.887. A soma $H$ é a mesma. A última chamada externa, porém, recebe no máximo cerca de $63/64$ do \gas{} disponível após os custos de chamada~\cite{eip150}. O valor retido pode financiar o registro posterior da raiz. Essa regra é compatível com a diferença entre as ordens, mas não isolamos seu efeito.
+
+\section{Discussão e limites}\label{sec:limites}
+\inicio{Quando a previsão muda a decisão}
+Para um orçamento de $v$ unidades por mensagem adicional, recuperar o lote exige $G_R-G_P\leq kv$. O exemplo em que conhecer $H$ faz mais diferença é o lote unitário no verificador principal. Antes de receber as assinaturas, o modelo estimou um custo de 7.312.025 unidades para qualquer par. O maior custo observado com $H=17$ foi 7.312.483. O menor com $H=18$ foi 7.543.267.
+
+Com qualquer orçamento estritamente entre esses dois últimos valores, a estimativa inicial indicaria que todos os 30 pares seriam viáveis. Os recibos mostram que dez excederiam o orçamento. Ao incorporar $H$, a previsão identificou exatamente esses dez. O intervalo foi escolhido a partir dos resultados e descreve apenas a amostra estudada.
+
+Com os sais e o resumo da raiz, um operador pode orçar lotes localmente antes de montar as provas ou consultar um nó. Esse uso pressupõe uma calibração para o contrato e a tarifa em vigor. Com todas as chamadas disponíveis, a simulação em sequência foi mais precisa. Para definir o limite da publicação, o resultado de \texttt{eth\_estimateGas} foi útil em todos os casos. A contagem $H$ independe do estado da ponte. Ao repetir a consulta após registrar a raiz, o nó detectou a duplicata nos 30 controles, um por raiz e dupla.
+
+\inicio{Por que não selecionar os sais}
+O algoritmo 10 do Falcon exige um sal uniforme de 320 bits~\cite{falcon}. Para uma mensagem fixa, descartar sais até que bastem oito blocos condicionaria o sorteio à saída de SHAKE256. Esse filtro difere da rejeição de candidatos de 16 bits dentro de \emph{HashToPoint}. A garantia discutida na seção 2.2.2 pressupõe a aleatorização do hash. Aplicá-la à distribuição condicionada exigiria uma análise própria. Não recomendamos selecionar sais. Em todos os ensaios usamos diretamente as assinaturas devolvidas pela biblioteca.
+
+Nas três raízes originais, o custo médio dos pares que por acaso caíram em $H=16$ ficou 3,80\% abaixo da média ponderada pelas probabilidades teóricas das três faixas no \texttt{ZKNOX\_falcon}. No \texttt{falcon8}, a diferença foi de 4,18\%. Esses contrastes descrevem a variação do custo com assinaturas usuais.
+
+\inicio{Alcance dos resultados}
+A nova amostra permite comparar conteúdos distintos à mesma profundidade. Ela cobre três profundidades, duas duplas e um cliente local. Os testes com outras implementações e tarifas permanecem restritos às três raízes originais. Mudanças de estado entre consulta e inclusão podem alterar o resultado de uma simulação.
+
+\paragraph{Tamanho do quórum.}
+Em uma das novas raízes unitárias, estendemos o contrato para exigir três, quatro ou cinco assinaturas distintas, sem agregação. Em dez repetições por quórum, mantivemos as assinaturas anteriores e acrescentamos uma por vez. Em milhões de unidades, os custos de publicação variaram de 10,75 a 11,22 com três assinaturas, de 14,47 a 14,95 com quatro e de 17,96 a 18,67 com cinco. As dez publicações com cinco ultrapassaram, só em consumo, o teto de 16.777.216 por transação de Fusaka~\cite{fusaka,teto}. O maior limite sugerido para quatro foi 14.985.529. Aplicamos o teto aos dados de Cancun, sem simular as demais mudanças de Fusaka.
+
+A projeção com a EIP-7976 isola uma mudança de tarifa. Entre as propostas para Glamsterdam, a EIP-2780 trata do custo intrínseco, a EIP-8037 da criação de estado e a EIP-8038 do acesso ao estado~\cite{glam}. Como o contrato registra a raiz e marca cada mensagem executada, projetar o custo da atualização completa exigiria reavaliar também essas operações.
+
+Medimos o consumo desde o corte até o registro das entregas no destino. Em uma transferência de ativos, seria preciso acrescentar a chamada à aplicação que libera os créditos. Para calcular com quanta antecedência suspender os envios, faltam dados sobre as chegadas e os tempos de finalização durante uma migração.
+
+\inicio{Reprodução}
+Repetimos o ensaio principal com os mesmos vetores Falcon e confirmamos os custos das 90 publicações, das 390 entregas recuperadas e das 11 entregas com autorização anterior, compartilhadas entre réplicas. No piloto, reproduzimos os 54 recibos das duas políticas.
+
+O contrato recusou Falcon antes de $B$ e novas autorizações ECDSA a partir de $B$. Também rejeitou um signatário repetido, uma prova incompatível e a entrega em duplicidade. Excluímos do custo as consultas de fronteira via \texttt{eth\_call}.\par
+
+O repositório reúne os dados e o código do ensaio original (\href{https://github.com/paulooctavioINTELI/falcon-bridge-reattestation/commit/e654ce96bfc0072d60d7ff75857b3cfb3ab5ad4e88ed087d1835585cb57126da}{\mbox{commit~\texttt{e654ce96}}}).\par
+\smallskip\noindent{\fontsize{9.4}{11.5}\selectfont\mbox{\href{https://github.com/paulooctavioINTELI/falcon-bridge-reattestation}{github.com/paulooctavioINTELI/falcon-bridge-reattestation}}}\par
+\smallskip\noindent No suplemento, \texttt{python conferir\_tudo.py} confere o manifesto, reproduz as tabelas originais e recalcula a Tabela~\ref{tab:rpc}. A pasta \texttt{extensao} reúne os scripts, vetores públicos, respostas do nó e recibos do novo teste.
+
+\section{Conclusão}
+Duas assinaturas sobre a mesma raiz podem levar o verificador a ler quantidades diferentes de blocos SHAKE256. No \texttt{ZKNOX\_falcon}, contar esses blocos reduziu de 1,731\% para 0,014\% o erro percentual absoluto médio por mensagem em 15 raízes novas. O efeito também apareceu no \texttt{falcon8} da amostra original e desapareceu na projeção de tarifa fixa.
+
+Com os sais e o resumo da raiz, o modelo dá uma previsão local do consumo. Com a sequência completa de chamadas, o nó reproduziu os custos dos recibos. Para publicar, porém, até o valor consumido pode ser insuficiente como limite. Nas 300 chamadas testadas, a previsão local teria impedido a execução.
+
+\medskip\noindent{\small\textit{Nota de autoria.} O desenvolvimento dos scripts, a análise dos recibos e a preparação do texto tiveram assistência do Codex.}
+
+\begingroup\fontsize{9.65}{11.6}\selectfont
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{4pt}\interlinepenalty=10000
+\bibitem{ecdsa} National Institute of Standards and Technology (2023). \href{https://doi.org/10.6028/NIST.FIPS.186-5}{\emph{Digital Signature Standard (DSS)}}. FIPS 186-5, seção~6. DOI: \href{https://doi.org/10.6028/NIST.FIPS.186-5}{\nolinkurl{10.6028/NIST.FIPS.186-5}}.
+\bibitem{merkle} Laurie, B., Messeri, E. e Stradling, R. (2021). \href{https://www.rfc-editor.org/rfc/rfc9162.html\#section-2.1.3}{\emph{Certificate Transparency Version 2.0}}. RFC 9162, seção~2.1.3. Acesso em 11 dez. 2026. \href{https://www.rfc-editor.org/rfc/rfc9162.html\#section-2.1.3}{\nolinkurl{https://www.rfc-editor.org/rfc/rfc9162.html}}.
+\bibitem{cciparch} Chainlink. \href{https://docs.chain.link/ccip/v1/evm/concepts/architecture/onchain/overview}{\emph{CCIP: Onchain Architecture --- Overview (EVM)}}. Documentação técnica, fases de compromisso e execução. Acesso em 11 dez. 2026. \href{https://docs.chain.link/ccip/v1/evm/concepts/architecture/onchain/overview}{\nolinkurl{https://docs.chain.link/ccip/v1/evm/concepts/architecture/onchain/overview}}.
+\bibitem{gas} Ethereum.org. \href{https://ethereum.org/developers/docs/gas/}{\emph{Gas and fees}}. Documentação técnica, seção \emph{What is gas?} Acesso em 11 dez. 2026. \href{https://ethereum.org/developers/docs/gas/}{\nolinkurl{https://ethereum.org/developers/docs/gas/}}.
+\bibitem{falcon} Fouque, P.-A. et al. (2020). \href{https://falcon-sign.info/falcon.pdf}{\emph{Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU}}. Especificação v1.2, seção 2.2.2, algoritmos 3, 10 e 16, tabela 3.3. Acesso em 17 dez. 2026. \href{https://falcon-sign.info/falcon.pdf}{\nolinkurl{https://falcon-sign.info/falcon.pdf}}.
+\bibitem{ethfalcon} ZKNOX (2026). \href{https://github.com/ZKNoxHQ/ETHFALCON/tree/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152}{\emph{ETHFALCON}}. Código-fonte em Solidity e medições dos mantenedores. Revisão \texttt{5d60fa17}, seções \emph{Benchmarks} e \emph{Security}. Acesso em 11 dez. 2026. \href{https://github.com/ZKNoxHQ/ETHFALCON/tree/5d60fa17f98fc1ca5f1791d9145c5d81a18b6152}{\nolinkurl{https://github.com/ZKNoxHQ/ETHFALCON}}.
+\bibitem{sky} ChainSecurity (2025). \href{https://reports.chainsecurity.com/Sky/ChainSecurity_Sky_WormholeLayerZeroMigrationLibrary_Audit.pdf}{\emph{Code Assessment of the Wormhole LayerZero Migration Library}}. Relatório de auditoria para a Sky, 24 out., p.~3. Acesso em 11 dez. 2026. \href{https://reports.chainsecurity.com/Sky/ChainSecurity_Sky_WormholeLayerZeroMigrationLibrary_Audit.pdf}{\nolinkurl{https://reports.chainsecurity.com/Sky/ChainSecurity_Sky_WormholeLayerZeroMigrationLibrary_Audit.pdf}}.
+\bibitem{ibc} Inter-Blockchain Communication. \href{https://github.com/lfdt-ibc/ibc/blob/0eabaf0facf19f0740ae5f84bde6d4cb49652cec/spec/core/ics-004-channel-and-packet-semantics/UPGRADES.md}{\emph{ICS-04: Upgrading Channels}}. Especificação do protocolo de atualização de canais. Revisão \texttt{0eabaf0f}. Acesso em 11 dez. 2026. \href{https://github.com/lfdt-ibc/ibc/blob/0eabaf0facf19f0740ae5f84bde6d4cb49652cec/spec/core/ics-004-channel-and-packet-semantics/UPGRADES.md}{\nolinkurl{https://github.com/lfdt-ibc/ibc}}.
+\bibitem{revisao} Ishchukova, E. et al. (2026). \href{https://doi.org/10.3390/technologies14060367}{Post-Quantum Transition in Blockchain Architectures: A Systematic Review of Cross-Layer Security, Performance, and Governance Constraints}. \emph{Technologies}, 14(6), 367. DOI: \href{https://doi.org/10.3390/technologies14060367}{\nolinkurl{10.3390/technologies14060367}}.
+\bibitem{layerzero} Zarick, R. et al. (2025). \href{https://www.layerzero.org/publications/LayerZero_Whitepaper_V2.1.1.pdf}{\emph{LayerZero}}. White paper do protocolo LayerZero V2, revisão 1.3, 13 maio 2025, seção~3.2.2. Acesso em 11 dez. 2026. \href{https://www.layerzero.org/publications/LayerZero_Whitepaper_V2.1.1.pdf}{\nolinkurl{https://www.layerzero.org/publications/LayerZero_Whitepaper_V2.1.1.pdf}}.
+\bibitem{wormhole} Wormhole Foundation. \href{https://github.com/wormhole-foundation/wormhole/blob/3b1f0d711e1eba260d36686f45bf005fc0673113/whitepapers/0003_token_bridge.md}{\emph{Token Bridge}}. Documento de projeto, seção \emph{Transfer completion}. Revisão \texttt{3b1f0d71}. Acesso em 11 dez. 2026. \href{https://github.com/wormhole-foundation/wormhole/blob/3b1f0d711e1eba260d36686f45bf005fc0673113/whitepapers/0003_token_bridge.md}{\nolinkurl{https://github.com/wormhole-foundation/wormhole}}.
+\bibitem{fips204} National Institute of Standards and Technology (2024). \href{https://doi.org/10.6028/NIST.FIPS.204}{\emph{Module-Lattice-Based Digital Signature Standard}}. FIPS 204, tabelas 1--2. DOI: \href{https://doi.org/10.6028/NIST.FIPS.204}{\nolinkurl{10.6028/NIST.FIPS.204}}.
+\bibitem{fireblocks} Fireblocks Labs (2026). \href{https://github.com/fireblocks-labs/evm-ml-dsa-verifier/tree/cca262b537a5ac2ee55efb427e5c61de0308e566}{\emph{Efficient EVM ML-DSA Verification}}. Implementação de pesquisa e medições dos autores. Revisão \texttt{cca262b5}. Acesso em 11 dez. 2026. \href{https://github.com/fireblocks-labs/evm-ml-dsa-verifier/tree/cca262b537a5ac2ee55efb427e5c61de0308e566}{\nolinkurl{https://github.com/fireblocks-labs/evm-ml-dsa-verifier}}.
+\bibitem{falcon8} ZKNOX (2026). \href{https://github.com/ZKNoxHQ/ETHFALCON/blob/e531f679ac7da5c91001e76048b56896925d3cbf/VERSION.md}{\emph{ETHFALCON}: histórico de \texttt{falcon8}}. Revisão \texttt{e531f679}, 9 dez., tabela de medições. Acesso em 11 dez. 2026. \href{https://github.com/ZKNoxHQ/ETHFALCON/blob/e531f679ac7da5c91001e76048b56896925d3cbf/VERSION.md}{\nolinkurl{https://github.com/ZKNoxHQ/ETHFALCON}}.
+\bibitem{eip8052} Dubois, R. et al. (2025). \href{https://eips.ethereum.org/EIPS/eip-8052}{\emph{EIP-8052: Precompile for Falcon support}}. Rascunho consultado em 11 dez. 2026. \href{https://eips.ethereum.org/EIPS/eip-8052}{\nolinkurl{https://eips.ethereum.org/EIPS/eip-8052}}.
+\bibitem{eip8051} Dubois, R. e Masson, S. (2025). \href{https://eips.ethereum.org/EIPS/eip-8051}{\emph{EIP-8051: Precompile for ML-DSA signature verification}}. Rascunho, revisão \href{https://github.com/ethereum/EIPs/commit/bdec619add117cc7d79d21a0d6551216016b4104}{\texttt{bdec619a}}, consultada em 11 dez. 2026. \href{https://eips.ethereum.org/EIPS/eip-8051}{\nolinkurl{https://eips.ethereum.org/EIPS/eip-8051}}.
+\bibitem{ibatch} Wang, Y. et al. (2023). \href{https://doi.org/10.1109/TSE.2023.3237123}{Towards Saving Blockchain Fees via Secure and Cost-Effective Batching of Smart-Contract Invocations}. \emph{IEEE Transactions on Software Engineering}, 49(4), 2980--2995. DOI: \href{https://doi.org/10.1109/TSE.2023.3237123}{\nolinkurl{10.1109/TSE.2023.3237123}}.
+\bibitem{sie} Sie, M.-F. (2026). \href{https://arxiv.org/abs/2611.08108}{Post-Quantum Authentication of IoT Data on Ethereum: Signatures, the Calldata Floor, and Device-Signed Merkle Roots}. Preprint, arXiv:2611.08108. Acesso em 11 dez. 2026. \href{https://arxiv.org/abs/2611.08108}{\nolinkurl{https://arxiv.org/abs/2611.08108}}.
+\bibitem{scribe} Gu, Z., Zeng, H., Qin, L., Luo, S., Chen, Y. e Yan, Y. (2026). \href{https://doi.org/10.1007/s12083-026-02246-2}{Scribe: Private Web2-to-Web3 eligibility proofs for decentralized applications with transparent STARKs}. \emph{Peer-to-Peer Networking and Applications}, 19, art.~133, seção~5.5, tabela~4. DOI: \href{https://doi.org/10.1007/s12083-026-02246-2}{\nolinkurl{10.1007/s12083-026-02246-2}}.
+\bibitem{poqeth} Kysil, R., Seres, I.~A., Kutas, P. e Kelecsényi, N. (2025). \href{https://doi.org/10.1145/3708821.3736193}{poqeth: Efficient, post-quantum signature verification on Ethereum}. \emph{Proceedings of the 20th ACM Asia Conference on Computer and Communications Security}, p.~327--343. DOI: \href{https://doi.org/10.1145/3708821.3736193}{\nolinkurl{10.1145/3708821.3736193}}.
+\bibitem{erc8443} Quantova Inc. (2026). \href{https://eips.ethereum.org/EIPS/eip-8443}{ERC-8443: Quantum Bridge Shield}. \emph{Ethereum Improvement Proposals}, rascunho de especificação, 14 out. Acesso em 11 dez. 2026. \href{https://eips.ethereum.org/EIPS/eip-8443}{\nolinkurl{https://eips.ethereum.org/EIPS/eip-8443}}.
+\bibitem{bootstrap} Efron, B. e Tibshirani, R.~J. (1993). \href{https://doi.org/10.1201/9780429246593}{\emph{An Introduction to the Bootstrap}}. Chapman \& Hall, cap.~13. DOI: \href{https://doi.org/10.1201/9780429246593}{\nolinkurl{10.1201/9780429246593}}.
+\bibitem{estimativa} Ethereum.org. \href{https://ethereum.org/developers/docs/apis/json-rpc/\#eth_estimategas}{\emph{JSON-RPC API: eth\_estimateGas}}. Acesso em 17 dez. 2026. \href{https://ethereum.org/developers/docs/apis/json-rpc/\#eth_estimategas}{\nolinkurl{https://ethereum.org/developers/docs/apis/json-rpc/}}.
+\bibitem{anvil} Foundry Contributors (2026). \href{https://github.com/foundry-rs/foundry/blob/v1.7.1/crates/anvil/src/eth/api.rs\#L1359-L1494}{\emph{Anvil v1.7.1}. Implementação de \texttt{eth\_estimateGas}}, linhas 1359--1494. Acesso em 17 dez. 2026. \url{https://github.com/foundry-rs/foundry/tree/v1.7.1}.
+\bibitem{simular} Go Ethereum (2026). \emph{eth\_simulateV1}. Acesso em 17 dez. 2026. \url{https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-eth}.
+\bibitem{chainlink} Chainlink. \href{https://github.com/smartcontractkit/documentation/blob/185e42cce21d3810b71e030acb482487ff02690e/src/config/data/ccip/v1_2_0/mainnet/lanes.json}{\emph{CCIP Directory}, registro de rotas}. Contratos da rota Avalanche C-Chain--Ethereum. Revisão \texttt{185e42cc}. Acesso em 11 dez. 2026. \href{https://github.com/smartcontractkit/documentation/blob/185e42cce21d3810b71e030acb482487ff02690e/src/config/data/ccip/v1_2_0/mainnet/lanes.json}{\nolinkurl{https://github.com/smartcontractkit/documentation}}.
+\bibitem{eip2028} Akhunov, A. et al. (2019). \href{https://eips.ethereum.org/EIPS/eip-2028}{\emph{EIP-2028: Transaction data gas cost reduction}}. Ethereum Improvement Proposals. Acesso em 11 dez. 2026. \href{https://eips.ethereum.org/EIPS/eip-2028}{\nolinkurl{https://eips.ethereum.org/EIPS/eip-2028}}.
+\bibitem{eip7623} Wahrstätter, T. e Buterin, V. (2024). \href{https://eips.ethereum.org/EIPS/eip-7623}{\emph{EIP-7623: Increase calldata cost}}. Ethereum Improvement Proposals. Acesso em 11 dez. 2026. \href{https://eips.ethereum.org/EIPS/eip-7623}{\nolinkurl{https://eips.ethereum.org/EIPS/eip-7623}}.
+\bibitem{pectra} Ethereum Foundation (2025). \href{https://blog.ethereum.org/2025/04/23/pectra-mainnet}{\emph{Pectra Mainnet Announcement}}. Acesso em 11 dez. 2026. \href{https://blog.ethereum.org/2025/04/23/pectra-mainnet}{\nolinkurl{https://blog.ethereum.org/2025/04/23/pectra-mainnet}}.
+\bibitem{eip7976} Wahrstätter, T. (2025). \href{https://eips.ethereum.org/EIPS/eip-7976}{\emph{EIP-7976: Increase Calldata Floor Cost}}. Revisão \href{https://github.com/ethereum/EIPs/blob/5ef380124bd68d09c02fa90d0de0f2455f37d5ee/EIPS/eip-7976.md}{\texttt{5ef38012}}. Acesso em 11 dez. 2026. \href{https://eips.ethereum.org/EIPS/eip-7976}{\nolinkurl{https://eips.ethereum.org/EIPS/eip-7976}}.
+\bibitem{eip150} Buterin, V. (2016). \emph{EIP-150: Gas cost changes for IO-heavy operations}. Acesso em 17 dez. 2026. \url{https://eips.ethereum.org/EIPS/eip-150}.
+\bibitem{fusaka} Ethereum Foundation (2025). \href{https://blog.ethereum.org/2025/11/06/fusaka-mainnet-announcement}{\emph{Fusaka Mainnet Announcement}}. Acesso em 11 dez. 2026. \href{https://blog.ethereum.org/2025/11/06/fusaka-mainnet-announcement}{\nolinkurl{https://blog.ethereum.org/2025/11/06/fusaka-mainnet-announcement}}.
+\bibitem{teto} Ethereum Improvement Proposals (2025). \emph{EIP-7825: Transaction Gas Limit Cap}. Acesso em 17 dez. 2026. \url{https://eips.ethereum.org/EIPS/eip-7825}.
+\bibitem{glam} Beiko, T. et al. (2024). \href{https://eips.ethereum.org/EIPS/eip-7773}{\emph{EIP-7773: Hardfork Meta --- Glamsterdam}}. Propostas sobre custo intrínseco e estado. Acesso em 11 dez. 2026. \href{https://eips.ethereum.org/EIPS/eip-7773}{\nolinkurl{https://eips.ethereum.org/EIPS/eip-7773}}.
+\end{thebibliography}
+\endgroup
+\end{document}
